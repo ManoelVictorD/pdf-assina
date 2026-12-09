@@ -15,7 +15,7 @@ workflows:
         - 'actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020'
         - 'gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7'
         - 'github/codeql-action@915412ff23e8b7659517e607487dbeae018f2934'
-        - 'aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1'
+        - 'aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25'
         - 'zizmorcore/zizmor-action@bd12b495c90993a4301c73398142281a61499af3'
     '.github/workflows/dependency-review.yml':
         - 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262'
