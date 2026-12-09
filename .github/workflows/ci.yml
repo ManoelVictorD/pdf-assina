@@ -122,8 +122,12 @@ jobs:
         uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934
         with:
           sarif_file: trivy-fs.sarif
+          # Categoria única por upload: dois uploads da mesma tool no
+          # mesmo job sem categoria dão erro ("only one run ... allowed").
+          category: trivy-fs
       - name: Enviar SARIF (imagem)
         if: always()
         uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934
         with:
           sarif_file: trivy-image.sarif
+          category: trivy-image

@@ -9,10 +9,10 @@ updates:
       day: monday
       time: "07:00"
       timezone: America/Sao_Paulo
-    # Cooldown: espera 3 dias antes de propor uma versão recém-lançada
+    # Cooldown: espera 7 dias antes de propor uma versão recém-lançada
     # (evita puxar release com bug; exigido pelo Semgrep supply-chain).
     cooldown:
-      default-days: 3
+      default-days: 7
     open-pull-requests-limit: 5
     labels:
       - dependencies
@@ -24,7 +24,7 @@ updates:
       time: "07:00"
       timezone: America/Sao_Paulo
     cooldown:
-      default-days: 3
+      default-days: 7
     open-pull-requests-limit: 5
     labels:
       - dependencies
