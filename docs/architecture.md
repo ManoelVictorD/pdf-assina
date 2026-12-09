@@ -40,15 +40,22 @@ sem dependência externa de runtime além do SQLite local.
   metadados (nome do arquivo, SHA-256, nome do signatário, motivo,
   resultado) — nunca conteúdo do PDF, nunca senha, nunca chave.
 
-### Por que `pdfkit` é dependência direta (e não é usado pelo código)
+### Por que `pdfkit` e `@signpdf/placeholder-plain` foram REMOVIDOS
 
 O `@signpdf/signpdf` traz o `@signpdf/placeholder-pdfkit010`, que
-declara `pdfkit ~0.10.0` como peer dep. O `npm install` local (com
-`--legacy-peer-deps`) não instala peer deps nem as registra no
-lockfile — e o `npm ci` (estrito, usado no CI) falha com "Missing:
-pdfkit@0.10.0 from lock file". A correção é declarar o `pdfkit`
-explicitamente no `package.json`: ele satisfaz o peer dep, entra no
-lockfile e o `npm ci` passa. O código nunca importa o pdfkit.
+declara `pdfkit ~0.10.0` como peer dep — e o `npm ci` (estrito, usado
+no CI) falhava com "Missing: pdfkit@0.10.0 from lock file". A primeira
+tentativa foi declarar o `pdfkit` como dependência direta — mas o
+`pdfkit` traz o `crypto-js` 3.3.0, com CVEs **críticas sem correção
+disponível** (PBKDF2 fraco, entropia insuficiente), e o `npm audit` e
+o Trivy passaram a falhar. A correção certa foi remover a raiz: o
+`@signpdf/placeholder-plain` (que puxa o `placeholder-pdfkit010` →
+`pdfkit` → `crypto-js`) **não é usado pelo código** — a assinatura usa
+só o `pdflibAddPlaceholder` do `@signpdf/placeholder-pdf-lib`. Sem o
+`placeholder-plain` na árvore, o peer dep do `pdfkit` some junto e o
+`npm ci` passa sem o `pdfkit`. Lição: satisfazer peer dep instalando
+o pacote pode importar vulnerabilidade sem correção — verificar a
+árvore inteira antes.
 
 ### Por que `@fastify/static` 11 e `@fastify/swagger-ui` 6
 
