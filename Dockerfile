@@ -38,9 +38,12 @@ COPY package.json package-lock.json ./
 # e o app roda só com `node`, nunca usa npm em runtime. Remover aqui
 # reduz a superfície de ataque. O `apk upgrade` atualiza os pacotes do
 # Alpine (ex.: busybox) para as versões com correção.
-RUN npm ci --omit=dev --no-audit --no-fund \
-    && npm cache clean --force \
-    && apk upgrade --no-cache \
+# Sem `npm ci` aqui: o better-sqlite3 13 nao tem prebuild para Node 26/alpine
+# e compila via node-gyp, que exige python3/make/g++ — ausentes nesta etapa.
+# As dependencias (ja compiladas na etapa de build, que tem as ferramentas)
+# chegam pelo COPY abaixo; o `npm ci` aqui era redundante: o COPY sobrescreve
+# ./node_modules com o da etapa de build de qualquer forma.
+RUN apk upgrade --no-cache \
     && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
     && rm -f /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 COPY --from=build /app/dist ./dist
