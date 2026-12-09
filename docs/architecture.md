@@ -40,6 +40,27 @@ sem dependência externa de runtime além do SQLite local.
   metadados (nome do arquivo, SHA-256, nome do signatário, motivo,
   resultado) — nunca conteúdo do PDF, nunca senha, nunca chave.
 
+### Por que `pdfkit` é dependência direta (e não é usado pelo código)
+
+O `@signpdf/signpdf` traz o `@signpdf/placeholder-pdfkit010`, que
+declara `pdfkit ~0.10.0` como peer dep. O `npm install` local (com
+`--legacy-peer-deps`) não instala peer deps nem as registra no
+lockfile — e o `npm ci` (estrito, usado no CI) falha com "Missing:
+pdfkit@0.10.0 from lock file". A correção é declarar o `pdfkit`
+explicitamente no `package.json`: ele satisfaz o peer dep, entra no
+lockfile e o `npm ci` passa. O código nunca importa o pdfkit.
+
+### Por que `@fastify/static` 11 e `@fastify/swagger-ui` 6
+
+O Trivy (CI) encontrou CVEs de path traversal no `@fastify/static`
+8.3.0 e 9.3.0 (corrigidas a partir da 10.1.2) e de DoS no `glob`
+11/13 (corrigido a partir da 14.0.6). O upgrade para static 11 +
+swagger-ui 6 (que usa static 10.1.12) removeu os dois caminhos
+vulneráveis — o static 10/11 nem depende mais de `glob`. O upgrade
+exigiu uma correção: o `setHeaders` do static 11 recebe
+`FastifyReply` (método `.header()`), não o `ServerResponse` cru
+(`.setHeader()`).
+
 ### Por que a validação é Zod manual no handler
 
 Os schemas JSON das rotas multipart existem para **documentar** o

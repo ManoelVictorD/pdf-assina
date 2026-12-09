@@ -6,7 +6,7 @@
 #   actions/checkout@v4                      11d5960a326750d5838078e36cf38b85af677262
 #   actions/setup-node@v4                    49933ea5288caeca8642d1e84afbd3f7d6820020
 #   actions/upload-artifact@v4               ea165f8d65b6e75b540449e92b4886f43607fa02
-#   github/codeql-action@v3                  74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6
+#   github/codeql-action@v4                  915412ff23e8b7659517e607487dbeae018f2934
 #   gitleaks/gitleaks-action@v2.3.9          ff98106e4c7b2bc287b24eaf42907196329070c7
 #   aquasecurity/trivy-action@0.35.0         57a97c7e7821a5776cebc9bb87c984fa69cba8f1
 name: CI
@@ -65,10 +65,11 @@ jobs:
       - name: Instalar Semgrep (versão fixada)
         run: pip install --no-cache-dir semgrep==1.188.0
       - name: Rodar Semgrep (bloqueante em qualquer achado)
-        run: semgrep --config auto --error --sarif --output semgrep.sarif --metrics=off .
+        # --config auto exige métricas ligadas (sem --metrics=off).
+        run: semgrep --config auto --error --sarif --output semgrep.sarif .
       - name: Enviar SARIF
         if: always()
-        uses: github/codeql-action/upload-sarif@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934
         with:
           sarif_file: semgrep.sarif
 
@@ -80,10 +81,10 @@ jobs:
       security-events: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-      - uses: github/codeql-action/init@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6
+      - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934
         with:
           languages: javascript-typescript
-      - uses: github/codeql-action/analyze@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6
+      - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934
 
   trivy:
     name: Trivy (filesystem + imagem Docker)
@@ -103,8 +104,12 @@ jobs:
           severity: HIGH,CRITICAL
           exit-code: "1"
       - name: Build da imagem (valida o Dockerfile)
+        # Roda mesmo se o scan de filesystem falhar: os dois resultados
+        # são independentes e ambos interessam.
+        if: always()
         run: docker build -t pdf-assina:ci .
       - name: Scan da imagem Docker (HIGH/CRITICAL)
+        if: always()
         uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1
         with:
           image-ref: pdf-assina:ci
@@ -114,11 +119,11 @@ jobs:
           exit-code: "1"
       - name: Enviar SARIF (filesystem)
         if: always()
-        uses: github/codeql-action/upload-sarif@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934
         with:
           sarif_file: trivy-fs.sarif
       - name: Enviar SARIF (imagem)
         if: always()
-        uses: github/codeql-action/upload-sarif@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934
         with:
           sarif_file: trivy-image.sarif

@@ -112,7 +112,8 @@ export async function buildApp(config: AppConfig): Promise<BuiltApp> {
     index: ['index.html'],
     setHeaders: (reply) => {
       // O painel nunca é cacheado com dado de usuário — é estático.
-      reply.setHeader('Cache-Control', 'no-store');
+      // @fastify/static 11 entrega FastifyReply aqui (sem setHeader).
+      reply.header('Cache-Control', 'no-store');
     },
   });
 
