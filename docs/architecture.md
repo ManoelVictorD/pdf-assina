@@ -139,6 +139,12 @@ assinatura. `valid` só é `false` quando um check falha.
 
 ## Limites honestos (também no painel e no README)
 
+- A imagem Docker final **não contém o npm**: ele instala as
+  dependências no build e é removido — o npm embutido no Node image
+  traz dependências próprias com CVEs HIGH/CRITICAL (undici, tar,
+  glob...) e o app nunca o usa em runtime. Os pacotes do Alpine são
+  atualizados no build (`apk upgrade`).
+
 - Assinatura **invisível** (sem carimbo visual no documento).
 - **Sem carimbo de tempo (TSA) e sem LTV**: a validade depende do
   certificado estar válido na data da assinatura.

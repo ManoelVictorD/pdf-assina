@@ -25,8 +25,17 @@ ENV NODE_ENV=production \
 WORKDIR /app
 
 COPY package.json package-lock.json ./
+# O npm é ferramenta de build: instala as dependências e depois sai da
+# imagem final. O npm embutido no Node image traz dependências próprias
+# (undici, tar, glob...) com CVEs HIGH/CRITICAL que o Trivy sinaliza —
+# e o app roda só com `node`, nunca usa npm em runtime. Remover aqui
+# reduz a superfície de ataque. O `apk upgrade` atualiza os pacotes do
+# Alpine (ex.: busybox) para as versões com correção.
 RUN npm ci --omit=dev --no-audit --no-fund \
-    && npm cache clean --force
+    && npm cache clean --force \
+    && apk upgrade --no-cache \
+    && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+    && rm -f /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 COPY --from=build /app/dist ./dist
 
 # better-sqlite3 compilado na etapa de build, junto com o resto.
