@@ -75,6 +75,9 @@ dependencies:
         commit: 'sha1-e6c2c5e321ed9123bda567646e2f96565e34abe1'
         owner_id: 12783832
         repo_id: 869952525
+        uses:
+            - 'actions/cache@0400d5f644dc74513175e3cd8d07132dd4860809'
+            - 'actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8'
     'actions/cache@0400d5f644dc74513175e3cd8d07132dd4860809':
         ref: 'v4.2.4'
         commit: 'sha1-0400d5f644dc74513175e3cd8d07132dd4860809'
@@ -85,3 +88,8 @@ dependencies:
         commit: 'sha1-33d7b85da1a04171e211befe2c739303b9a4c066'
         owner_id: 9919
         repo_id: 259445878
+    'actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8':
+        ref: 'v5.0.0'
+        commit: 'sha1-08c6903cd8c0fde910a37f88322edcfb5dd907a8'
+        owner_id: 44036562
+        repo_id: 197814629
