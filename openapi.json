@@ -1,0 +1,426 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "pdf-assina — API de assinatura de PDF",
+    "description": "API mínima de assinatura de PDF auto-hospedada (PAdES básica). Assina com o certificado (.p12) do usuário, verifica assinaturas e registra tudo em trilha de auditoria. Sem conta, sem nuvem, sem custo.",
+    "version": "1.0.0",
+    "license": {
+      "name": "MIT",
+      "url": "https://opensource.org/licenses/MIT"
+    }
+  },
+  "components": {
+    "schemas": {}
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/v1/openapi.json": {
+      "get": {
+        "description": "Especificação OpenAPI 3.1 desta API.",
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/v1/certificates/demo": {
+      "post": {
+        "description": "Gera um certificado de demonstração autoassinado (.p12) válido por 1 ano. Só para testes — sem valor jurídico.",
+        "responses": {
+          "200": {
+            "description": "Certificado de demonstração.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Certificado de demonstração.",
+                  "type": "object",
+                  "properties": {
+                    "p12Base64": {
+                      "type": "string",
+                      "description": "Conteúdo do .p12 em base64."
+                    },
+                    "passphrase": {
+                      "type": "string",
+                      "description": "Senha do .p12 (fixa, só para demonstração)."
+                    },
+                    "certificate": {
+                      "type": "object",
+                      "properties": {
+                        "subject": {
+                          "type": "string"
+                        },
+                        "issuer": {
+                          "type": "string"
+                        },
+                        "validFrom": {
+                          "type": "string"
+                        },
+                        "validTo": {
+                          "type": "string"
+                        },
+                        "serialNumber": {
+                          "type": "string"
+                        },
+                        "selfSigned": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sample.pdf": {
+      "get": {
+        "description": "Baixa o PDF de exemplo (sem assinatura) usado na demonstração.",
+        "responses": {
+          "200": {
+            "description": "PDF de exemplo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "PDF de exemplo.",
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sign": {
+      "post": {
+        "description": "Assina um PDF com o certificado (.p12) enviado. A chave é usada só em memória e descartada. Retorna o PDF assinado.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "pdf": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "PDF a assinar (máx. 10 MB)."
+                  },
+                  "p12": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "Certificado .p12/.pfx (máx. 1 MB)."
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "Nome do signatário (obrigatório)."
+                  },
+                  "reason": {
+                    "type": "string",
+                    "description": "Motivo da assinatura."
+                  },
+                  "location": {
+                    "type": "string",
+                    "description": "Local da assinatura."
+                  },
+                  "contactInfo": {
+                    "type": "string",
+                    "description": "Contato do signatário."
+                  },
+                  "passphrase": {
+                    "type": "string",
+                    "description": "Senha do .p12."
+                  }
+                },
+                "required": [
+                  "pdf",
+                  "p12",
+                  "name"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "PDF assinado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "PDF assinado.",
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sign/demo": {
+      "post": {
+        "description": "Demonstração de ponta a ponta: gera um PDF de exemplo, assina com um certificado de demonstração autoassinado e retorna o PDF assinado.",
+        "responses": {
+          "200": {
+            "description": "PDF de exemplo assinado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "PDF de exemplo assinado.",
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/verify": {
+      "post": {
+        "description": "Verifica a assinatura PAdES de um PDF: resumo criptográfico, assinatura e validade do certificado na data da assinatura.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "pdf": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "PDF a verificar (máx. 10 MB)."
+                  }
+                },
+                "required": [
+                  "pdf"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Relatório de verificação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Relatório de verificação.",
+                  "type": "object",
+                  "properties": {
+                    "valid": {
+                      "type": "boolean"
+                    },
+                    "hasSignature": {
+                      "type": "boolean"
+                    },
+                    "digestAlgorithm": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "signingTime": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "certificate": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "subject": {
+                          "type": "string"
+                        },
+                        "issuer": {
+                          "type": "string"
+                        },
+                        "validFrom": {
+                          "type": "string"
+                        },
+                        "validTo": {
+                          "type": "string"
+                        },
+                        "serialNumber": {
+                          "type": "string"
+                        },
+                        "selfSigned": {
+                          "type": "boolean"
+                        }
+                      }
+                    },
+                    "byteRange": {
+                      "type": [
+                        "array",
+                        "null"
+                      ],
+                      "items": {
+                        "type": "number"
+                      }
+                    },
+                    "checks": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "passed": {
+                            "type": "boolean"
+                          },
+                          "detail": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "warnings": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/signatures": {
+      "get": {
+        "description": "Lista a trilha de auditoria (só metadados — nunca o conteúdo do PDF nem chaves).",
+        "parameters": [
+          {
+            "schema": {
+              "type": "number",
+              "default": 50
+            },
+            "in": "query",
+            "name": "limit",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "number",
+              "default": 0
+            },
+            "in": "query",
+            "name": "offset",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Entradas da trilha de auditoria.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Entradas da trilha de auditoria.",
+                  "type": "object",
+                  "properties": {
+                    "total": {
+                      "type": "number"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "action": {
+                            "type": "string"
+                          },
+                          "fileName": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "fileSha256": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "signerName": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "reason": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "location": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "result": {
+                            "type": "string"
+                          },
+                          "detail": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:3000",
+      "description": "Local (padrão do docker-compose)"
+    }
+  ],
+  "tags": [
+    {
+      "name": "assinatura",
+      "description": "Assinar e verificar PDFs"
+    },
+    {
+      "name": "demo",
+      "description": "Demonstração sem certificado próprio"
+    },
+    {
+      "name": "auditoria",
+      "description": "Trilha de auditoria (só metadados)"
+    }
+  ]
+}

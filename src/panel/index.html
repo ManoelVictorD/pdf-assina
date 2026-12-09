@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pdf-assina — Assinatura de PDF auto-hospedada</title>
+<meta name="description" content="API mínima de assinatura de PDF (PAdES básica), auto-hospedada e gratuita. Assine com o seu certificado digital, verifique assinaturas e acompanhe a trilha de auditoria.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topo">
+  <div class="topo-interno">
+    <div class="marca">
+      <span class="marca-icone" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15l2 2 4-4"/></svg>
+      </span>
+      <div>
+        <h1>pdf-assina</h1>
+        <p>Assinatura de PDF auto-hospedada — PAdES básica</p>
+      </div>
+    </div>
+    <nav class="topo-links" aria-label="Links úteis">
+      <a href="/docs">Documentação da API</a>
+      <a href="/api/v1/openapi.json">OpenAPI</a>
+      <a href="https://github.com/ManoelVictorD/pdf-assina" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="conteudo">
+  <section class="hero" aria-labelledby="hero-titulo">
+    <div class="hero-texto">
+      <h2 id="hero-titulo">Assine um PDF com o seu certificado.<br>Sem conta, sem nuvem, sem custo.</h2>
+      <p>Envie o PDF e o seu certificado digital (.p12). A chave é usada só na memória desta requisição e descartada em seguida — nada fica guardado no servidor. Depois, verifique a assinatura aqui mesmo.</p>
+      <ul class="hero-lista">
+        <li><strong>PAdES básica</strong> — assinatura destacada PKCS#7 no PDF</li>
+        <li><strong>Verificação real</strong> — resumo, assinatura e certificado conferidos</li>
+        <li><strong>Trilha de auditoria</strong> — cada operação registrada, só com metadados</li>
+      </ul>
+    </div>
+    <div class="hero-cartao" aria-hidden="true">
+      <div class="doc">
+        <div class="doc-barra"></div>
+        <div class="doc-linha longa"></div>
+        <div class="doc-linha"></div>
+        <div class="doc-linha media"></div>
+        <div class="doc-linha"></div>
+        <div class="doc-selo">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+          Assinado · PAdES
+        </div>
+        <div class="doc-rodape">SHA-256 · adbe.pkcs7.detached</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="abas" role="tablist" aria-label="Ações">
+    <button class="aba ativa" id="aba-assinar" role="tab" aria-selected="true" aria-controls="painel-assinar" data-aba="assinar">Assinar PDF</button>
+    <button class="aba" id="aba-verificar" role="tab" aria-selected="false" aria-controls="painel-verificar" data-aba="verificar">Verificar assinatura</button>
+    <button class="aba" id="aba-demo" role="tab" aria-selected="false" aria-controls="painel-demo" data-aba="demo">Demonstração</button>
+  </div>
+
+  <section class="painel-aba ativo" id="painel-assinar" role="tabpanel" aria-labelledby="aba-assinar">
+    <form id="form-assinar" novalidate>
+      <div class="grade-duas">
+        <div>
+          <label class="rotulo" id="rotulo-pdf">PDF para assinar <span class="obrigatorio">*</span></label>
+          <div class="zona" id="zona-pdf" tabindex="0" role="button" aria-labelledby="rotulo-pdf">
+            <input type="file" id="input-pdf" accept="application/pdf,.pdf" hidden>
+            <p class="zona-texto"><strong>Solte o PDF aqui</strong> ou clique para escolher</p>
+            <p class="zona-detalhe">Somente PDF · máx. 10 MB · um documento por assinatura</p>
+            <p class="zona-arquivo" id="arquivo-pdf" hidden></p>
+          </div>
+        </div>
+        <div>
+          <label class="rotulo" id="rotulo-p12">Certificado digital (.p12 / .pfx) <span class="obrigatorio">*</span></label>
+          <div class="zona" id="zona-p12" tabindex="0" role="button" aria-labelledby="rotulo-p12">
+            <input type="file" id="input-p12" accept=".p12,.pfx" hidden>
+            <p class="zona-texto"><strong>Solte o .p12 aqui</strong> ou clique para escolher</p>
+            <p class="zona-detalhe">Usado só em memória · máx. 1 MB · nunca guardado</p>
+            <p class="zona-arquivo" id="arquivo-p12" hidden></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grade-campos">
+        <div class="campo">
+          <label for="campo-nome">Nome do signatário <span class="obrigatorio">*</span></label>
+          <input id="campo-nome" name="name" type="text" maxlength="200" placeholder="Ex.: Maria Silva" required autocomplete="name">
+        </div>
+        <div class="campo">
+          <label for="campo-senha">Senha do certificado</label>
+          <input id="campo-senha" name="passphrase" type="password" maxlength="200" placeholder="Senha do .p12 (se tiver)" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="campo-motivo">Motivo</label>
+          <input id="campo-motivo" name="reason" type="text" maxlength="200" placeholder="Ex.: Aprovação do contrato" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="campo-local">Local</label>
+          <input id="campo-local" name="location" type="text" maxlength="200" placeholder="Ex.: Belo Horizonte — MG" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="campo-contato">Contato</label>
+          <input id="campo-contato" name="contactInfo" type="text" maxlength="200" placeholder="Ex.: maria@exemplo.com.br" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="acoes">
+        <button class="botao primario" type="submit" id="botao-assinar">Assinar PDF</button>
+        <p class="aviso">A chave privada do seu certificado nunca é salva, registrada em log ou enviada para outro lugar. Ela existe só durante esta requisição.</p>
+      </div>
+      <div class="resultado" id="resultado-assinar" hidden></div>
+    </form>
+  </section>
+
+  <section class="painel-aba" id="painel-verificar" role="tabpanel" aria-labelledby="aba-verificar" hidden>
+    <div>
+      <label class="rotulo" id="rotulo-verificar">PDF para verificar</label>
+      <div class="zona" id="zona-verificar" tabindex="0" role="button" aria-labelledby="rotulo-verificar">
+        <input type="file" id="input-verificar" accept="application/pdf,.pdf" hidden>
+        <p class="zona-texto"><strong>Solte o PDF assinado aqui</strong> ou clique para escolher</p>
+        <p class="zona-detalhe">A verificação confere o resumo, a assinatura criptográfica e o certificado</p>
+        <p class="zona-arquivo" id="arquivo-verificar" hidden></p>
+      </div>
+    </div>
+    <div class="acoes">
+      <button class="botao primario" type="button" id="botao-verificar">Verificar assinatura</button>
+    </div>
+    <div class="resultado" id="resultado-verificar" hidden></div>
+  </section>
+
+  <section class="painel-aba" id="painel-demo" role="tabpanel" aria-labelledby="aba-demo" hidden>
+    <p class="demo-intro">Sem certificado próprio? Teste o fluxo completo com um certificado de demonstração <strong>autoassinado</strong>, gerado na hora. Ele <strong>não tem valor jurídico</strong> — serve só para ver a assinatura e a verificação funcionando.</p>
+    <div class="grade-tres">
+      <article class="cartao-demo">
+        <h3>1 · Assinatura de exemplo</h3>
+        <p>Gera um PDF de contrato de demonstração e assina com o certificado de demonstração.</p>
+        <button class="botao primario" type="button" id="botao-demo-assinar">Assinar PDF de exemplo</button>
+        <p class="demo-saida" id="saida-demo-assinar" hidden></p>
+      </article>
+      <article class="cartao-demo">
+        <h3>2 · Certificado de demonstração</h3>
+        <p>Gera um .p12 autoassinado (válido por 1 ano) para usar na aba “Assinar PDF”.</p>
+        <button class="botao secundario" type="button" id="botao-demo-cert">Gerar certificado (.p12)</button>
+        <p class="demo-saida" id="saida-demo-cert" hidden></p>
+      </article>
+      <article class="cartao-demo">
+        <h3>3 · PDF de exemplo</h3>
+        <p>Baixa o PDF de exemplo sem assinatura, para assinar com o seu próprio certificado.</p>
+        <a class="botao secundario" href="/api/v1/sample.pdf" download>Baixar PDF de exemplo</a>
+      </article>
+    </div>
+    <div class="resultado" id="resultado-demo" hidden></div>
+  </section>
+
+  <section class="auditoria" aria-labelledby="auditoria-titulo">
+    <div class="auditoria-topo">
+      <h2 id="auditoria-titulo">Trilha de auditoria</h2>
+      <button class="botao secundario pequeno" type="button" id="botao-atualizar-auditoria">Atualizar</button>
+    </div>
+    <p class="auditoria-descricao">Cada assinatura e verificação fica registrada aqui — só com metadados (data, ação, hash do arquivo, signatário informado). O conteúdo do PDF e as chaves nunca entram na trilha.</p>
+    <div class="tabela-rolagem">
+      <table class="tabela">
+        <thead>
+          <tr><th>Data</th><th>Ação</th><th>Arquivo</th><th>Signatário</th><th>Resultado</th><th>SHA-256</th></tr>
+        </thead>
+        <tbody id="tabela-auditoria">
+          <tr><td colspan="6">Carregando…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="limites" aria-labelledby="limites-titulo">
+    <h2 id="limites-titulo">Limites honestos desta v1</h2>
+    <ul>
+      <li><strong>Assinatura invisível</strong> — não aparece um carimbo visual na página; a assinatura vive nos metadados do PDF.</li>
+      <li><strong>Sem carimbo de tempo de autoridade</strong> — sem TSA/LTV; a data registrada é a do servidor no ato da assinatura.</li>
+      <li><strong>Sem validação de cadeia de confiança</strong> — o certificado é conferido em formato e datas; a confiança na identidade depende de quem emitiu o certificado.</li>
+      <li><strong>Um documento por assinatura</strong> — PDF que já tem assinatura não é assinado de novo nesta versão.</li>
+      <li><strong>Sem autenticação embutida</strong> — a API é feita para rodar na sua rede ou atrás de um proxy com chave de API. Não exponha na internet sem isso.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="rodape">
+  <p><strong>pdf-assina</strong> · API mínima de assinatura de PDF — PAdES básica · MIT · Feito para rodar local, sem conta e sem nuvem.</p>
+  <p>Documentos assinados com certificado de demonstração não têm valor jurídico. Para assinar documento real, use o seu certificado digital emitido por autoridade certificadora.</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

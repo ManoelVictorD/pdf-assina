@@ -1,0 +1,35 @@
+# OSSF Scorecard — mede a postura de segurança do repositório
+# (branch protection, tokens, dependências fixadas, etc.) e publica
+# os resultados como SARIF. Se este workflow falhar de forma
+# persistente por limitação do repositório (e não por achado real),
+# o motivo fica registrado no THREAT-MODEL.md e o workflow é removido.
+name: Scorecard
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 6 * * 1" # segundas, 06:00 UTC
+
+permissions:
+  contents: read
+  security-events: write
+  id-token: write
+  actions: read
+
+jobs:
+  analysis:
+    name: Scorecard
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: ossf/scorecard-action@f2ea147fec3c2f0d459703eba7405b5e9bcd8c8f
+        with:
+          results_file: scorecard-results.sarif
+          results_format: sarif
+          publish_results: true
+      - uses: github/codeql-action/upload-sarif@945b7d9e1ef2ede408e4a42d45f0579c33fc53ec
+        with:
+          sarif_file: scorecard-results.sarif

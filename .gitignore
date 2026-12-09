@@ -1,0 +1,7 @@
+node_modules/
+dist/
+data/
+coverage/
+.tmp-openapi/
+*.log
+.DS_Store
