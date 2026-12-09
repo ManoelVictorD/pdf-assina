@@ -3,24 +3,34 @@
 # os resultados como SARIF. Se este workflow falhar de forma
 # persistente por limitação do repositório (e não por achado real),
 # o motivo fica registrado no THREAT-MODEL.md e o workflow é removido.
+#
+# Permissões no padrão dos repos limpos (radar-vivo, avaliacao-google):
+# `read-all` no topo (só leitura — inclui `administration: read`, sem o
+# qual o Scorecard não consegue LER a branch protection e zera o check
+# BranchProtection com "branch protection not enabled"), e as escritas
+# só no job que precisa delas. `security-events: write` no topo era o
+# que zerava o check TokenPermissions. `publish_results: true` exige
+# `id-token: write` no job (OIDC) e publica no webapp do Scorecard.
 name: Scorecard
 
 on:
+  branch_protection_rule:
   push:
     branches: [main]
   schedule:
     - cron: "0 6 * * 1" # segundas, 06:00 UTC
 
-permissions:
-  contents: read
-  security-events: write
-  id-token: write
-  actions: read
+permissions: read-all
 
 jobs:
   analysis:
     name: Scorecard
     runs-on: ubuntu-latest
+    permissions:
+      security-events: write
+      id-token: write
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -29,12 +39,7 @@ jobs:
         with:
           results_file: scorecard-results.sarif
           results_format: sarif
-          # publish_results: false (padrão) de propósito: publicar no
-          # webapp do Scorecard exige workflow sem NENHUMA permissão de
-          # escrita, o que conflita com o security-events: write
-          # necessário para o upload SARIF abaixo. Os resultados vão
-          # para o code scanning do repositório, que é o que importa.
-          publish_results: false
+          publish_results: true
       - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934
         with:
           sarif_file: scorecard-results.sarif

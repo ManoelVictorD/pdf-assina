@@ -187,8 +187,9 @@ assinatura, verificação, documento adulterado, entradas hostis
 (caracteres de controle, path traversal, arquivo falso, senha errada,
 payload gigante, rate limit, 404 genérico, headers de segurança).
 
-O console do painel é verificado de verdade com Playwright headless
-(`scripts/console-check.ts`, regra 24 / A39): **0 mensagens**.
+O console do painel é verificado de verdade no Chrome do ambiente,
+pilotado via CDP com o WebSocket nativo do Node 24
+(`scripts/console-check.mjs`, regra 24 / A39): **0 mensagens**.
 
 ## Estrutura
 
@@ -210,5 +211,5 @@ src/
 tests/                 # sign, verify, adversarial (HTTP real)
 scripts/
   generate-openapi.ts  # gera openapi.json a partir do app
-  console-check.ts     # Playwright: console do painel tem que ser 0
+  console-check.mjs    # CDP + Chrome: console do painel tem que ser 0
 ```

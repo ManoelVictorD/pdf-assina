@@ -145,7 +145,7 @@ com padrão inseguro.
 npm test            # 24 testes (HTTP real, porta efêmera)
 npm run lint        # ESLint
 npm run typecheck   # tsc --noEmit
-npm run console-check  # Playwright: console do painel tem que ser 0
+npm run console-check  # CDP + Chrome do ambiente: console do painel tem que ser 0
 ```
 
 Os testes usam HTTP real com `fetch` (o `app.inject` corrompe corpos

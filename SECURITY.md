@@ -4,9 +4,9 @@
 
 **Não abra issue pública** para vulnerabilidade de segurança.
 
-Abra um **Security Advisory privado** na aba **Security** deste
-repositório (GitHub → Security → Advisories → New draft security
-advisory), com:
+Abra um [**Security Advisory privado**](https://github.com/ManoelVictorD/pdf-assina/security/advisories/new)
+na aba **Security** deste repositório (GitHub → Security → Advisories
+→ New draft security advisory), com:
 
 - o que você encontrou e onde (endpoint, arquivo, versão);
 - como reproduzir (passo a passo, sem dados reais de ninguém);

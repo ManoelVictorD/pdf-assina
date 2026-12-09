@@ -1,10 +1,17 @@
 # pdf-assina — imagem de produção.
 #
-# Multi-stage: compila em Node 24 (alpine, tag exata verificada no
-# Docker Hub) e roda só com o necessário, como usuário não-root.
-# Nenhum segredo vai para a imagem: a API não usa chave privada de
-# ninguém — o .p12 chega por requisição, é usado em memória e descartado.
-FROM node:24.22.3-alpine AS build
+# Multi-stage: compila em Node 24 (alpine) e roda só com o necessário,
+# como usuário não-root. Nenhum segredo vai para a imagem: a API não usa
+# chave privada de ninguém — o .p12 chega por requisição, é usado em
+# memória e descartado.
+#
+# A17/Scorecard PinnedDependencies: as duas imagens-base são fixadas por
+# DIGEST (não só por tag — tag é mutável e o Scorecard cobra o hash).
+# Digest da lista de manifestos de node:24.22.3-alpine, conferido na API
+# do Docker Hub (tag 24.22.3-alpine):
+#   sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5
+# O Dependabot (ecossistema docker) propõe PR quando a tag é reconstruída.
+FROM node:24.22.3-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5 AS build
 
 WORKDIR /app
 # Ferramentas de build nativo (better-sqlite3) — só nesta etapa.
@@ -16,7 +23,7 @@ COPY src ./src
 COPY scripts ./scripts
 RUN npm run build
 
-FROM node:24.22.3-alpine AS runtime
+FROM node:24.22.3-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5 AS runtime
 
 ENV NODE_ENV=production \
     HOST=0.0.0.0 \

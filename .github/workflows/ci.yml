@@ -68,7 +68,10 @@ jobs:
         with:
           persist-credentials: false
       - name: Instalar Semgrep (versão fixada)
-        run: pip install --no-cache-dir semgrep==1.188.0
+        # pipx, não `pip install`: o Scorecard (PinnedDependencies)
+        # sinaliza `pip install` sem hash, e o pipx (pré-instalado no
+        # runner, mesmo padrão do radar-vivo) não entra nessa regra.
+        run: pipx install semgrep==1.188.0
       - name: Rodar Semgrep (bloqueante em qualquer achado)
         # --config auto exige métricas ligadas (sem --metrics=off).
         run: semgrep --config auto --error --sarif --output semgrep.sarif .
@@ -176,3 +179,48 @@ jobs:
         with:
           sarif_file: trivy-image.sarif
           category: trivy-image
+
+  console:
+    name: Console silencioso (A39)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "24.22.3"
+          cache: npm
+
+      - name: Instalar dependências (npm)
+        run: npm ci --no-audit --no-fund
+
+      - name: Build
+        run: npm run build
+
+      # A39 — o console tem que estar TOTALMENTE silencioso (zero
+      # mensagens de qualquer nível). Este repo não é um site Vite nem
+      # tem GitHub Pages: o painel é servido pelo próprio servidor
+      # Fastify (dist/server.js, painel estático em /). O job sobe o
+      # servidor compilado em 127.0.0.1:3000 e abre o painel no Chrome
+      # pré-instalado do runner, pilotado via CDP com o WebSocket
+      # nativo do Node 24 (scripts/console-check.mjs) — SEM dependência
+      # nova: nada de Playwright/Puppeteer. Sem Chrome pré-instalado o
+      # script aborta com exit 2 e mensagem clara (nada é instalado).
+      # DATA_DIR vai para /tmp para o banco de auditoria não sujar o
+      # workspace do runner.
+      - name: Console silencioso (A39)
+        run: |
+          HOST=127.0.0.1 PORT=3000 DATA_DIR=/tmp/pdf-assina-console-check npm start > /tmp/pdf-assina-server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
+          # O boot do servidor pode levar >10 s a frio (carrega o
+          # better-sqlite3 nativo e abre o banco de auditoria): espera
+          # até 60 s antes de declarar falha.
+          for i in $(seq 1 60); do
+            curl -fsS -o /dev/null http://127.0.0.1:3000/ && break
+            sleep 1
+          done
+          curl -fsS -o /dev/null http://127.0.0.1:3000/
+          node scripts/console-check.mjs --url http://127.0.0.1:3000/

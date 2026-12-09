@@ -16,7 +16,35 @@ updates:
     open-pull-requests-limit: 5
     labels:
       - dependencies
+    # TypeScript 7 é a reescrita nativa ("typescript-native") e quebra a
+    # linha typescript-eslint 8.x atual: na run semanal de 09/12 o
+    # Dependabot tentou o salto 5.9.3 -> 7.0.2 e a resolução de peers
+    # falhou (artefato de cooldown: @typescript-eslint/eslint-plugin
+    # @8.75.0, publicado em 07/12, fora da janela de 7 dias da run) —
+    # e o erro derrubou a run inteira, então NENHUM update npm virou PR
+    # naquela semana (nem os do eslint 10, já resolvidos). Travar só o
+    # major do typescript destrava a run semanal; patch/minor (5.9.x)
+    # continuam fluindo. Reavaliar quando o typescript-eslint suportar
+    # o TS 7 — aí o ignore sai.
+    ignore:
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "07:00"
+      timezone: America/Sao_Paulo
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+  # Docker: mantém fresco o digest fixado no Dockerfile (Scorecard exige
+  # imagem-base pinada por hash; sem este ecossistema o digest congelaria
+  # na primeira versão e nunca receberia rebuild da tag).
+  - package-ecosystem: docker
     directory: /
     schedule:
       interval: weekly
