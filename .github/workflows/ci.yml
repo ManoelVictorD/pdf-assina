@@ -6,7 +6,7 @@
 #   actions/checkout@v4                      11d5960a326750d5838078e36cf38b85af677262
 #   actions/setup-node@v4                    49933ea5288caeca8642d1e84afbd3f7d6820020
 #   actions/upload-artifact@v4               ea165f8d65b6e75b540449e92b4886f43607fa02
-#   github/codeql-action@v3                  945b7d9e1ef2ede408e4a42d45f0579c33fc53ec
+#   github/codeql-action@v3                  74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6
 #   gitleaks/gitleaks-action@v2.3.9          ff98106e4c7b2bc287b24eaf42907196329070c7
 #   aquasecurity/trivy-action@0.35.0         57a97c7e7821a5776cebc9bb87c984fa69cba8f1
 name: CI
@@ -68,7 +68,7 @@ jobs:
         run: semgrep --config auto --error --sarif --output semgrep.sarif --metrics=off .
       - name: Enviar SARIF
         if: always()
-        uses: github/codeql-action/upload-sarif@945b7d9e1ef2ede408e4a42d45f0579c33fc53ec
+        uses: github/codeql-action/upload-sarif@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6
         with:
           sarif_file: semgrep.sarif
 
@@ -80,10 +80,10 @@ jobs:
       security-events: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-      - uses: github/codeql-action/init@945b7d9e1ef2ede408e4a42d45f0579c33fc53ec
+      - uses: github/codeql-action/init@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6
         with:
           languages: javascript-typescript
-      - uses: github/codeql-action/analyze@945b7d9e1ef2ede408e4a42d45f0579c33fc53ec
+      - uses: github/codeql-action/analyze@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6
 
   trivy:
     name: Trivy (filesystem + imagem Docker)
@@ -114,11 +114,11 @@ jobs:
           exit-code: "1"
       - name: Enviar SARIF (filesystem)
         if: always()
-        uses: github/codeql-action/upload-sarif@945b7d9e1ef2ede408e4a42d45f0579c33fc53ec
+        uses: github/codeql-action/upload-sarif@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6
         with:
           sarif_file: trivy-fs.sarif
       - name: Enviar SARIF (imagem)
         if: always()
-        uses: github/codeql-action/upload-sarif@945b7d9e1ef2ede408e4a42d45f0579c33fc53ec
+        uses: github/codeql-action/upload-sarif@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6
         with:
           sarif_file: trivy-image.sarif

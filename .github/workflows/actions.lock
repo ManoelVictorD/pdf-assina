@@ -15,17 +15,17 @@ workflows:
         - 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262'
         - 'actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020'
         - 'gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7'
-        - 'github/codeql-action/upload-sarif@945b7d9e1ef2ede408e4a42d45f0579c33fc53ec'
-        - 'github/codeql-action/init@945b7d9e1ef2ede408e4a42d45f0579c33fc53ec'
-        - 'github/codeql-action/analyze@945b7d9e1ef2ede408e4a42d45f0579c33fc53ec'
+        - 'github/codeql-action/upload-sarif@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6'
+        - 'github/codeql-action/init@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6'
+        - 'github/codeql-action/analyze@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6'
         - 'aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1'
     '.github/workflows/dependency-review.yml':
         - 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262'
         - 'actions/dependency-review-action@3c4e3dcb1aa7874d2c16be7d79418e9b7efd6261'
     '.github/workflows/scorecard.yml':
         - 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262'
-        - 'ossf/scorecard-action@f2ea147fec3c2f0d459703eba7405b5e9bcd8c8f'
-        - 'github/codeql-action/upload-sarif@945b7d9e1ef2ede408e4a42d45f0579c33fc53ec'
+        - 'ossf/scorecard-action@05b42c624433fc40578a4040d5cf5e36ddca8cde'
+        - 'github/codeql-action/upload-sarif@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6'
 dependencies:
     'actions/checkout@11d5960a326750d5838078e36cf38b85af677262':
         ref: '11d5960a326750d5838078e36cf38b85af677262'
@@ -42,19 +42,19 @@ dependencies:
         commit: 'ff98106e4c7b2bc287b24eaf42907196329070c7'
         owner_id: 90395851
         repo_id: 242854909
-    'github/codeql-action/upload-sarif@945b7d9e1ef2ede408e4a42d45f0579c33fc53ec':
-        ref: '945b7d9e1ef2ede408e4a42d45f0579c33fc53ec'
-        commit: '945b7d9e1ef2ede408e4a42d45f0579c33fc53ec'
+    'github/codeql-action/upload-sarif@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6':
+        ref: '74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6'
+        commit: '74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6'
         owner_id: 9919
         repo_id: 259445878
-    'github/codeql-action/init@945b7d9e1ef2ede408e4a42d45f0579c33fc53ec':
-        ref: '945b7d9e1ef2ede408e4a42d45f0579c33fc53ec'
-        commit: '945b7d9e1ef2ede408e4a42d45f0579c33fc53ec'
+    'github/codeql-action/init@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6':
+        ref: '74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6'
+        commit: '74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6'
         owner_id: 9919
         repo_id: 259445878
-    'github/codeql-action/analyze@945b7d9e1ef2ede408e4a42d45f0579c33fc53ec':
-        ref: '945b7d9e1ef2ede408e4a42d45f0579c33fc53ec'
-        commit: '945b7d9e1ef2ede408e4a42d45f0579c33fc53ec'
+    'github/codeql-action/analyze@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6':
+        ref: '74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6'
+        commit: '74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6'
         owner_id: 9919
         repo_id: 259445878
     'aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1':
@@ -67,8 +67,8 @@ dependencies:
         commit: '3c4e3dcb1aa7874d2c16be7d79418e9b7efd6261'
         owner_id: 44036562
         repo_id: 476372928
-    'ossf/scorecard-action@f2ea147fec3c2f0d459703eba7405b5e9bcd8c8f':
-        ref: 'f2ea147fec3c2f0d459703eba7405b5e9bcd8c8f'
-        commit: 'f2ea147fec3c2f0d459703eba7405b5e9bcd8c8f'
+    'ossf/scorecard-action@05b42c624433fc40578a4040d5cf5e36ddca8cde':
+        ref: '05b42c624433fc40578a4040d5cf5e36ddca8cde'
+        commit: '05b42c624433fc40578a4040d5cf5e36ddca8cde'
         owner_id: 67707773
         repo_id: 421101922
