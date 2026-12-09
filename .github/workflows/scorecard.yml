@@ -29,7 +29,12 @@ jobs:
         with:
           results_file: scorecard-results.sarif
           results_format: sarif
-          publish_results: true
+          # publish_results: false (padrão) de propósito: publicar no
+          # webapp do Scorecard exige workflow sem NENHUMA permissão de
+          # escrita, o que conflita com o security-events: write
+          # necessário para o upload SARIF abaixo. Os resultados vão
+          # para o code scanning do repositório, que é o que importa.
+          publish_results: false
       - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934
         with:
           sarif_file: scorecard-results.sarif
