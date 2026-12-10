@@ -38,7 +38,7 @@ npm start
 # ou, em desenvolvimento: npm run dev
 ```
 
-Requer **Node ≥ 24.22.3**. Nenhuma outra dependência de runtime: o
+Requer **Node ≥ 24.24.0**. Nenhuma outra dependência de runtime: o
 banco é SQLite local (arquivo em `data/` por padrão).
 
 ### Demonstração rápida (sem certificado próprio)
@@ -131,7 +131,7 @@ com padrão inseguro.
 
 ## Stack
 
-- **Node ≥ 24.22.3** + **TypeScript** (estrito) + **Fastify 5**
+- **Node ≥ 24.24.0** + **TypeScript** (estrito) + **Fastify 5**
 - **SQLite** (better-sqlite3) — trilha de auditoria append-only
 - **Zod 4** — validação de entrada
 - **node-forge + @signpdf** — PAdES (PKCS#7/CAdES detached)
