@@ -183,7 +183,7 @@ de segurança).
 
 Detalhes no [`THREAT-MODEL.md`](THREAT-MODEL.md) e no
 [`SECURITY.md`](SECURITY.md).
-
+- **Canary token (A49):** tripwire de detecção — http://canarytokens.com/traffic/articles/1vj64m160ayw15syqal2dqy5y/payments.js — se alguém acessar essa URL, um alerta vai para o e-mail de monitoramento do mantenedor.
 ## Limites honestos
 
 - Assinatura **invisível** (sem carimbo visual no documento).
