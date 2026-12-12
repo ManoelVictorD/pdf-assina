@@ -14,6 +14,7 @@
  * emissor, validade) para exibir antes de assinar. A chave privada
  * nunca sai da memória da requisição.
  */
+import { randomBytes } from 'node:crypto';
 import forge from 'node-forge';
 import { badRequest } from '../errors.js';
 
@@ -62,7 +63,7 @@ export function generateDemoCertificate(): DemoCertificate {
   const keys = forge.pki.rsa.generateKeyPair({ bits: 2048, e: 0x10001 });
   const cert = forge.pki.createCertificate();
   cert.publicKey = keys.publicKey;
-  cert.serialNumber = `0${Date.now().toString(16)}`.slice(-16);
+  cert.serialNumber = `0${randomBytes(8).toString('hex')}`.slice(-16);
   cert.validity.notBefore = new Date();
   const notAfter = new Date();
   notAfter.setFullYear(notAfter.getFullYear() + 1);
@@ -105,10 +106,34 @@ export function readP12Info(p12Buffer: Buffer, passphrase: string): CertInfo {
     const p12Asn1 = forge.asn1.fromDer(forge.util.createBuffer(p12Buffer.toString('binary')));
     const p12 = forge.pkcs12.pkcs12FromAsn1(p12Asn1, false, passphrase);
     const certBags = p12.getBags({ bagType: forge.pki.oids.certBag })[forge.pki.oids.certBag];
-    if (!certBags || certBags.length === 0 || !certBags[0].cert) {
+    if (!certBags || certBags.length === 0) {
       throw new Error('sem certificado');
     }
-    return certToInfo(certBags[0].cert);
+    // Escolhe o certificado que casa com a chave privada (não a CA).
+    const keyBags = p12.getBags({ bagType: forge.pki.oids.pkcs8ShroudedKeyBag })[
+      forge.pki.oids.pkcs8ShroudedKeyBag
+    ];
+    const privateKey = keyBags?.find((b) => b.key)?.key as
+      | forge.pki.rsa.PrivateKey
+      | undefined;
+    let chosen = certBags.find((b) => b.cert)?.cert;
+    if (privateKey) {
+      const match = certBags.find((b) => {
+        if (!b.cert) return false;
+        const pub = b.cert.publicKey as forge.pki.rsa.PublicKey;
+        return pub.n?.equals(privateKey.n) && pub.e?.equals(privateKey.e);
+      });
+      if (match?.cert) chosen = match.cert;
+    }
+    if (!chosen) throw new Error('sem certificado');
+    const now = new Date();
+    if (now < chosen.validity.notBefore || now > chosen.validity.notAfter) {
+      throw badRequest(
+        'CERTIFICADO_FORA_DA_VALIDADE',
+        'O certificado está fora da validade hoje e não pode assinar.',
+      );
+    }
+    return certToInfo(chosen);
   } catch {
     throw badRequest(
       'CERTIFICADO_INVALIDO',

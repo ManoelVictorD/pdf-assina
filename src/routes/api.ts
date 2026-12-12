@@ -46,6 +46,12 @@ async function readMultipart(
   const parts = request.parts();
   for await (const part of parts) {
     if (part.type === 'file') {
+      if (part.fieldname !== 'pdf' && part.fieldname !== 'p12') {
+        throw badRequest('CAMPO_DESCONHECIDO', `Campo de arquivo desconhecido: ${part.fieldname}.`);
+      }
+      if (files[part.fieldname]) {
+        throw badRequest('CAMPO_DUPLICADO', `Campo de arquivo duplicado: ${part.fieldname}.`);
+      }
       const maxBytes = part.fieldname === 'p12' ? config.MAX_P12_BYTES : config.MAX_PDF_BYTES;
       const chunks: Buffer[] = [];
       let size = 0;
@@ -59,8 +65,11 @@ async function readMultipart(
         }
         chunks.push(chunk as Buffer);
       }
+      if ((part.file as unknown as { truncated?: boolean }).truncated) {
+        throw tooLarge('ARQUIVO_MUITO_GRANDE', 'O arquivo excede o tamanho máximo permitido.');
+      }
       files[part.fieldname] = {
-        filename: part.filename ?? 'arquivo',
+        filename: (part.filename ?? 'arquivo').split(/[\\/]/).pop()?.slice(0, 120) || 'arquivo',
         buffer: Buffer.concat(chunks),
       };
     } else {
@@ -421,7 +430,16 @@ export async function registerApiRoutes(app: FastifyInstance, ctx: RouteContext)
     },
     async (request) => {
       const query = listQuerySchema.parse(request.query ?? {});
-      return { total: audit.count(), items: audit.list(query.limit, query.offset) };
+      // Sem autenticação por desenho (loopback): nomes pessoais são
+      // mascarados na listagem (LGPD) — a trilha completa fica no banco local.
+      const mask = (v: string | null) =>
+        v === null ? null : v.length <= 2 ? '••' : `${v.slice(0, 2)}•••`;
+      const items = audit.list(query.limit, query.offset).map((it) => ({
+        ...it,
+        signerName: mask(it.signerName),
+        fileName: mask(it.fileName),
+      }));
+      return { total: audit.count(), items };
     },
   );
 

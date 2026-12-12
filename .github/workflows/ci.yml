@@ -161,6 +161,13 @@ jobs:
           output: trivy-fs.sarif
           severity: HIGH,CRITICAL
           exit-code: "1"
+      - name: SBOM CycloneDX do repositório (A25)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          scan-type: fs
+          scan-ref: .
+          format: cyclonedx
+          output: sbom.cdx.json
       - name: Build da imagem (valida o Dockerfile)
         # Roda mesmo se o scan de filesystem falhar: os dois resultados
         # são independentes e ambos interessam.

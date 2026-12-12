@@ -160,7 +160,7 @@
         });
         html += '</ul>';
         if (rel.certificate) {
-          html += '<p style="margin-top:10px"><strong>Certificado:</strong> ' + escapar(rel.certificate.subject) +
+          html += '<p class="cert-info"><strong>Certificado:</strong> ' + escapar(rel.certificate.subject) +
             '<br><strong>Emissor:</strong> ' + escapar(rel.certificate.issuer) +
             '<br><strong>Validade:</strong> ' + escapar(rel.certificate.validFrom.slice(0, 10)) + ' a ' + escapar(rel.certificate.validTo.slice(0, 10)) +
             (rel.certificate.selfSigned ? ' (autoassinado)' : '') + '</p>';

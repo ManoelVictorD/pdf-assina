@@ -203,3 +203,5 @@ body {
   .grade-duas, .grade-tres, .grade-campos { grid-template-columns: 1fr; }
   .hero h2 { font-size: 24px; }
 }
+
+.cert-info { margin-top: 10px; }

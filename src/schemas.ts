@@ -59,7 +59,7 @@ export const signFormSchema = z.object({
 
 export const listQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(50),
-  offset: z.coerce.number().int().min(0).default(0),
+  offset: z.coerce.number().int().min(0).max(1_000_000).default(0),
 });
 
 export type SignForm = z.infer<typeof signFormSchema>;

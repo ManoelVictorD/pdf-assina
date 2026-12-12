@@ -137,7 +137,14 @@ export function assertPdf(pdf: Buffer): void {
   if (pdf.length < 5 || !pdf.subarray(0, 5).equals(PDF_MAGIC)) {
     throw unprocessable('ARQUIVO_NAO_E_PDF', 'O arquivo enviado não é um PDF válido.');
   }
-  if (pdf.includes(Buffer.from('/ByteRange'))) {
+  // Detecção estrutural (não substring): nomes PDF com escapes hex
+  // (/Byte#52ange) são normalizados e só conta ByteRange com os 4
+  // números ou campo /FT /Sig — texto comum citando /ByteRange não bloqueia.
+  const texto = pdf.toString('latin1').replace(/\/([A-Za-z0-9#]+)/g, (_m, nome: string) =>
+    '/' + nome.replace(/#([0-9A-Fa-f]{2})/g, (_h, hex: string) =>
+      String.fromCharCode(Number.parseInt(hex, 16))),
+  );
+  if (/\/ByteRange\s*\[\s*\d+\s+\d+\s+\d+\s+\d+\s*\]/.test(texto) || /\/FT\s*\/Sig\b/.test(texto)) {
     throw unprocessable(
       'PDF_JA_ASSINADO',
       'Este PDF já tem uma assinatura. A v1 assina um documento por vez — gere um PDF sem assinatura e tente de novo.',
@@ -264,7 +271,15 @@ export function verifyPdf(pdf: Buffer): VerificationReport {
       ? 'ByteRange bem formado e dentro do arquivo.'
       : 'ByteRange malformado — o documento pode ter sido alterado.',
   });
-  if (startB + lenB < pdf.length) {
+  const uncovered = startB + lenB < pdf.length;
+  checks.push({
+    name: 'cobertura_total',
+    passed: !uncovered,
+    detail: uncovered
+      ? 'Há conteúdo depois da assinatura que NÃO está coberto por ela (atualização incremental) — o documento visível pode ter mudado.'
+      : 'A assinatura cobre o arquivo inteiro.',
+  });
+  if (uncovered) {
     warnings.push(
       'Há conteúdo depois da assinatura que não está coberto por ela (atualização incremental posterior).',
     );
@@ -323,6 +338,27 @@ export function verifyPdf(pdf: Buffer): VerificationReport {
   }
   const authAttrs = nodeChildren(authAttrsNode);
   const signature = Buffer.from(nodeString(signatureNode), 'binary');
+  // Atributos autenticados duplicados são recusados (ambiguidade).
+  const attrOids = authAttrs.map((a) => {
+    const c = nodeChildren(a);
+    return c.length >= 1 ? forge.asn1.derToOid(nodeString(c[0])) : '';
+  });
+  if (new Set(attrOids).size !== attrOids.length) {
+    checks.push({ name: 'atributos', passed: false, detail: 'Atributos autenticados duplicados no PKCS#7.' });
+    return report;
+  }
+  const contentTypeAttr = authAttrs.find((a) => {
+    const c = nodeChildren(a);
+    return c.length >= 2 && forge.asn1.derToOid(nodeString(c[0])) === '1.2.840.113549.1.9.3';
+  });
+  if (contentTypeAttr) {
+    const valueNode = nodeChildren(nodeChildren(contentTypeAttr)[1])[0];
+    const oid = valueNode ? forge.asn1.derToOid(nodeString(valueNode)) : '';
+    if (oid !== '1.2.840.113549.1.7.1') {
+      checks.push({ name: 'content_type', passed: false, detail: 'contentType assinado não é data (1.2.840.113549.1.7.1).' });
+      return report;
+    }
+  }
 
   const digestInfo = DIGEST_ALGORITHMS[digestAlgoOid];
   const digestLabel = digestInfo?.label ?? digestAlgoOid;
@@ -336,6 +372,11 @@ export function verifyPdf(pdf: Buffer): VerificationReport {
     return report;
   }
   if (digestInfo.weak) {
+    checks.push({
+      name: 'algoritmo_forte',
+      passed: false,
+      detail: `Algoritmo de resumo fraco (${digestLabel}) — assinatura não é considerada válida.`,
+    });
     warnings.push(`Algoritmo de resumo fraco (${digestLabel}) — prefira SHA-256 ou superior.`);
   }
 
@@ -367,13 +408,37 @@ export function verifyPdf(pdf: Buffer): VerificationReport {
   });
   if (!mdMatches) return report;
 
-  // Certificado embutido na assinatura (o primeiro).
+  // Certificado amarrado ao SignerInfo: issuer + serial precisam casar
+  // com um certificado embutido (nunca "o primeiro" sem conferir).
   let cert: forge.pki.Certificate | undefined;
   try {
-    if (certNodes.length > 0) cert = forge.pki.certificateFromAsn1(certNodes[0]);
+    const issuerAndSerial = nodeChildren(siChildren[1]);
+    const serialNode = issuerAndSerial[1];
+    const serialHex = serialNode
+      ? Buffer.from(nodeString(serialNode), 'binary').toString('hex')
+      : '';
+    for (const node of certNodes) {
+      const candidate = forge.pki.certificateFromAsn1(node);
+      const candSerial = candidate.serialNumber.toLowerCase().replace(/^0+/, '');
+      if (candSerial === serialHex.toLowerCase().replace(/^0+/, '')) {
+        cert = candidate;
+        break;
+      }
+    }
+    if (!cert && certNodes.length === 1) {
+      // Um único certificado e serial ilegível: aceita só se conferir abaixo.
+      cert = forge.pki.certificateFromAsn1(certNodes[0]);
+    }
   } catch {
     cert = undefined;
   }
+  checks.push({
+    name: 'certificado_do_signatario',
+    passed: cert !== undefined,
+    detail: cert
+      ? 'Certificado embutido corresponde ao signatário (issuer/serial).'
+      : 'Nenhum certificado embutido corresponde ao signatário.',
+  });
   if (cert) {
     const subject = cert.subject.attributes
       .map((a) => `${a.shortName ?? a.name}=${a.value}`)

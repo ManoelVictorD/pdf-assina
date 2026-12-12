@@ -119,7 +119,7 @@ describe('POST /api/v1/sign', () => {
     const data = list.json<{ total: number; items: Array<{ action: string; signerName: string; fileSha256: string }> }>();
     expect(data.total).toBe(1);
     expect(data.items[0].action).toBe('sign');
-    expect(data.items[0].signerName).toBe('Maria Silva');
+    expect(data.items[0].signerName).toBe('Ma•••'); // mascarado na listagem (LGPD)
     expect(data.items[0].fileSha256).toMatch(/^[0-9a-f]{64}$/);
   });
 });

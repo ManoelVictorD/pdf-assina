@@ -14,17 +14,17 @@ const EnvSchema = z.object({
   PORT: z.coerce.number().int().min(0).max(65_535).default(3000), // 0 = porta efêmera (testes)
   DATA_DIR: z.string().min(1).default('data'),
   /** Tamanho máximo do PDF aceito (bytes). Padrão 10 MB. */
-  MAX_PDF_BYTES: z.coerce.number().int().positive().default(10 * 1024 * 1024),
+  MAX_PDF_BYTES: z.coerce.number().int().positive().max(100 * 1024 * 1024).default(10 * 1024 * 1024),
   /** Tamanho máximo do .p12 aceito (bytes). Padrão 1 MB. */
-  MAX_P12_BYTES: z.coerce.number().int().positive().default(1024 * 1024),
+  MAX_P12_BYTES: z.coerce.number().int().positive().max(10 * 1024 * 1024).default(1024 * 1024),
   /** Timeout por requisição (ms). Padrão 30 s. */
-  REQUEST_TIMEOUT_MS: z.coerce.number().int().positive().default(30_000),
+  REQUEST_TIMEOUT_MS: z.coerce.number().int().positive().max(300_000).default(30_000),
   /** Assinaturas por minuto por IP. Padrão 20. */
-  RATE_LIMIT_SIGN_PER_MIN: z.coerce.number().int().positive().default(20),
+  RATE_LIMIT_SIGN_PER_MIN: z.coerce.number().int().positive().max(100_000).default(20),
   /** Verificações por minuto por IP. Padrão 60. */
-  RATE_LIMIT_VERIFY_PER_MIN: z.coerce.number().int().positive().default(60),
+  RATE_LIMIT_VERIFY_PER_MIN: z.coerce.number().int().positive().max(100_000).default(60),
   /** Requisições gerais por minuto por IP. Padrão 300. */
-  RATE_LIMIT_GLOBAL_PER_MIN: z.coerce.number().int().positive().default(300),
+  RATE_LIMIT_GLOBAL_PER_MIN: z.coerce.number().int().positive().max(100_000).default(300),
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
 });
 

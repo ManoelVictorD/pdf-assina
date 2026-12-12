@@ -221,3 +221,9 @@ em PDF com xref stream, MAC do PKCS#12 com caracteres não-ASCII,
 ## Licença
 
 MIT — ver [`LICENSE`](LICENSE).
+
+## Próximos passos / Roadmap
+
+- Carimbo de tempo de autoridade (LTV) e validação de cadeia ICP-Brasil.
+- Assinatura visível (aparência na página) e múltiplas assinaturas.
+- Autenticação opcional por chave de API para exposição além do loopback.
