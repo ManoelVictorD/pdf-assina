@@ -29,6 +29,7 @@ jobs:
   build-test:
     name: build + lint + testes + audit
     runs-on: ubuntu-latest
+    timeout-minutes: 15 # CG-010: todo job tem timeout
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -48,6 +49,7 @@ jobs:
   gitleaks:
     name: segredos no histórico (Gitleaks)
     runs-on: ubuntu-latest
+    timeout-minutes: 15 # CG-010: todo job tem timeout
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -70,6 +72,7 @@ jobs:
   semgrep:
     name: SAST (Semgrep)
     runs-on: ubuntu-latest
+    timeout-minutes: 15 # CG-010: todo job tem timeout
     permissions:
       contents: read
       security-events: write
@@ -94,6 +97,7 @@ jobs:
   codeql:
     name: SAST (CodeQL)
     runs-on: ubuntu-latest
+    timeout-minutes: 30 # CG-010: todo job tem timeout
     permissions:
       contents: read
       security-events: write
@@ -111,6 +115,7 @@ jobs:
   lockfile:
     name: Verificar actions.lock (A34)
     runs-on: ubuntu-latest
+    timeout-minutes: 15 # CG-010: todo job tem timeout
     permissions:
       contents: read
     steps:
@@ -129,6 +134,7 @@ jobs:
   zizmor:
     name: Zizmor (auditoria dos workflows, A34)
     runs-on: ubuntu-latest
+    timeout-minutes: 15 # CG-010: todo job tem timeout
     permissions:
       contents: read
     steps:
@@ -145,6 +151,7 @@ jobs:
   trivy:
     name: Trivy (filesystem + imagem Docker)
     runs-on: ubuntu-latest
+    timeout-minutes: 15 # CG-010: todo job tem timeout
     permissions:
       contents: read
       security-events: write
@@ -200,6 +207,7 @@ jobs:
   console:
     name: Console silencioso (A39)
     runs-on: ubuntu-latest
+    timeout-minutes: 15 # CG-010: todo job tem timeout
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
