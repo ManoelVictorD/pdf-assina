@@ -14,7 +14,7 @@
  * SECURITY.md / LGPD).
  */
 import { randomUUID } from 'node:crypto';
-import { existsSync, mkdirSync } from 'node:fs';
+import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import Database from 'better-sqlite3';
 
@@ -96,6 +96,3 @@ export class AuditStore {
   }
 }
 
-export function databaseExists(dataDir: string): boolean {
-  return existsSync(join(dataDir, 'pdf-assina.sqlite'));
-}

@@ -16,7 +16,7 @@
  */
 import { randomBytes } from 'node:crypto';
 import forge from 'node-forge';
-import { badRequest } from '../errors.js';
+import { AppError, badRequest } from '../errors.js';
 
 export interface CertInfo {
   subject: string;
@@ -41,6 +41,22 @@ export const DEMO_PASSPHRASE = 'pdf-assina-demo';
 // leitura (o certificado gerado não abre depois).
 const DEMO_SUBJECT = 'pdf-assina - DEMONSTRACAO';
 
+/**
+ * Autoassinado de verdade (14/12): subject=issuer E a assinatura do
+ * certificado confere com a própria chave pública. Subject=issuer de
+ * uma CA real, assinado pela chave da CA, NÃO é autoassinado.
+ */
+export function certificadoAutoassinado(cert: forge.pki.Certificate): boolean {
+  const subject = cert.subject.attributes.map((a) => `${a.shortName ?? a.name}=${a.value}`).join(', ');
+  const issuer = cert.issuer.attributes.map((a) => `${a.shortName ?? a.name}=${a.value}`).join(', ');
+  if (subject !== issuer) return false;
+  try {
+    return cert.verify(cert);
+  } catch {
+    return false;
+  }
+}
+
 function certToInfo(cert: forge.pki.Certificate): CertInfo {
   const subject = cert.subject.attributes
     .map((a) => `${a.shortName ?? a.name}=${a.value}`)
@@ -54,12 +70,25 @@ function certToInfo(cert: forge.pki.Certificate): CertInfo {
     validFrom: cert.validity.notBefore.toISOString(),
     validTo: cert.validity.notAfter.toISOString(),
     serialNumber: cert.serialNumber,
-    selfSigned: subject === issuer,
+    selfSigned: certificadoAutoassinado(cert),
   };
 }
 
-/** Gera um certificado autoassinado de demonstração (RSA 2048, 1 ano). */
+let demoCache: { cert: DemoCertificate; expiraEm: number } | null = null;
+
+/**
+ * Certificado de demonstração (RSA 2048, 1 ano), cacheado por processo
+ * com rotação de 1 h (14/12): gerar RSA síncrono a cada POST travava o
+ * event loop (DoS de CPU). O cache é só do cert demo público.
+ */
 export function generateDemoCertificate(): DemoCertificate {
+  if (demoCache !== null && Date.now() < demoCache.expiraEm) return demoCache.cert;
+  const cert = gerarDemoCertificateSemCache();
+  demoCache = { cert, expiraEm: Date.now() + 60 * 60 * 1000 };
+  return cert;
+}
+
+function gerarDemoCertificateSemCache(): DemoCertificate {
   const keys = forge.pki.rsa.generateKeyPair({ bits: 2048, e: 0x10001 });
   const cert = forge.pki.createCertificate();
   cert.publicKey = keys.publicKey;
@@ -116,16 +145,23 @@ export function readP12Info(p12Buffer: Buffer, passphrase: string): CertInfo {
     const privateKey = keyBags?.find((b) => b.key)?.key as
       | forge.pki.rsa.PrivateKey
       | undefined;
-    let chosen = certBags.find((b) => b.cert)?.cert;
-    if (privateKey) {
-      const match = certBags.find((b) => {
-        if (!b.cert) return false;
-        const pub = b.cert.publicKey as forge.pki.rsa.PublicKey;
-        return pub.n?.equals(privateKey.n) && pub.e?.equals(privateKey.e);
-      });
-      if (match?.cert) chosen = match.cert;
+    // Chave privada casada é obrigatória (14/12): .p12 só com
+    // certificado falha aqui, não depois na assinatura. RSA < 2048
+    // também é recusado.
+    if (!privateKey) throw new Error('sem chave privada');
+    if (privateKey.n.bitLength() < 2048) {
+      throw badRequest(
+        'CERTIFICADO_FRACO',
+        'A chave do certificado é menor que 2048 bits e não pode assinar.',
+      );
     }
-    if (!chosen) throw new Error('sem certificado');
+    const match = certBags.find((b) => {
+      if (!b.cert) return false;
+      const pub = b.cert.publicKey as forge.pki.rsa.PublicKey;
+      return pub.n?.equals(privateKey.n) && pub.e?.equals(privateKey.e);
+    });
+    const chosen = match?.cert;
+    if (!chosen) throw new Error('certificado não casa com a chave privada');
     const now = new Date();
     if (now < chosen.validity.notBefore || now > chosen.validity.notAfter) {
       throw badRequest(
@@ -134,7 +170,8 @@ export function readP12Info(p12Buffer: Buffer, passphrase: string): CertInfo {
       );
     }
     return certToInfo(chosen);
-  } catch {
+  } catch (err) {
+    if (err instanceof AppError) throw err; // validade/fraqueza não viram "inválido"
     throw badRequest(
       'CERTIFICADO_INVALIDO',
       'O arquivo de certificado não pôde ser aberto. Confira se é um .p12/.pfx válido e se a senha está correta.',

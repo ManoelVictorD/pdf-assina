@@ -32,12 +32,3 @@ export function unprocessable(code: string, message: string): AppError {
 export function tooLarge(code: string, message: string): AppError {
   return new AppError(413, code, message);
 }
-
-/** Mensagem pública de um erro desconhecido — nunca vaza o detalhe. */
-export function publicErrorBody(err: AppError): {
-  error: { code: string; message: string; requestId: string };
-} {
-  return {
-    error: { code: err.code, message: err.message, requestId: err.requestId },
-  };
-}

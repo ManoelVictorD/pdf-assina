@@ -438,6 +438,11 @@ export async function registerApiRoutes(app: FastifyInstance, ctx: RouteContext)
         ...it,
         signerName: mask(it.signerName),
         fileName: mask(it.fileName),
+        // detail carrega o subject do certificado (CPF/CNPJ em
+        // ICP-Brasil): nunca sai na listagem sem auth (14/12).
+        detail: null,
+        reason: mask(it.reason),
+        location: mask(it.location),
       }));
       return { total: audit.count(), items };
     },

@@ -228,9 +228,9 @@
         var bytes = atob(d.p12Base64);
         var arr = new Uint8Array(bytes.length);
         for (var i = 0; i < bytes.length; i++) arr[i] = bytes.charCodeAt(i);
-        baixarBlob(new Blob([arr], { type: 'application/x-pkcs12' }), 'pdf-assina-demo.p12');
+        baixarBlob(new Blob([arr], { type: 'application/x-pkcs12' }), 'pdf-assina-DEMONSTRACAO-SEM-VALOR-JURIDICO.p12');
         saida.hidden = false;
-        saida.textContent = 'Certificado baixado (pdf-assina-demo.p12). Senha: ' + d.passphrase + ' — válido até ' + d.certificate.validTo.slice(0, 10) + '. Use-o na aba “Assinar PDF”.';
+        saida.textContent = 'Certificado de DEMONSTRAÇÃO baixado (pdf-assina-DEMONSTRACAO-SEM-VALOR-JURIDICO.p12, sem valor jurídico). Senha: ' + d.passphrase + ' — válido até ' + d.certificate.validTo.slice(0, 10) + '. Use-o na aba “Assinar PDF”.';
         carregarAuditoria();
       })
       .catch(function (err) {

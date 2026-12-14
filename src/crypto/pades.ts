@@ -37,7 +37,7 @@ import { pdflibAddPlaceholder } from '@signpdf/placeholder-pdf-lib';
 import { SUBFILTER_ETSI_CADES_DETACHED, extractSignature } from '@signpdf/utils';
 import { badRequest, unprocessable } from '../errors.js';
 import type { SignForm } from '../schemas.js';
-import type { CertInfo } from './cert.js';
+import { certificadoAutoassinado, type CertInfo } from './cert.js';
 
 export const PDF_MAGIC = Buffer.from('%PDF-');
 
@@ -303,6 +303,11 @@ export function verifyPdf(pdf: Buffer): VerificationReport {
     const signerInfosNode = signedDataChildren[signedDataChildren.length - 1];
     const signerInfos = nodeChildren(signerInfosNode);
     if (signerInfos.length === 0) throw new Error('sem signerInfo');
+    if (signerInfos.length > 1) {
+      warnings.push(
+        `PKCS#7 com ${signerInfos.length} signatários — só o primeiro foi avaliado nesta verificação.`,
+      );
+    }
     signerInfo = signerInfos[0];
   } catch {
     checks.push({
@@ -408,26 +413,37 @@ export function verifyPdf(pdf: Buffer): VerificationReport {
   });
   if (!mdMatches) return report;
 
-  // Certificado amarrado ao SignerInfo: issuer + serial precisam casar
-  // com um certificado embutido (nunca "o primeiro" sem conferir).
+  // Certificado amarrado ao SignerInfo: issuer (DER) + serial precisam
+  // casar com um certificado embutido. Sem fallback (14/12): serial
+  // divergente ou issuer divergente = nenhum certificado do signatário.
   let cert: forge.pki.Certificate | undefined;
   try {
     const issuerAndSerial = nodeChildren(siChildren[1]);
+    const issuerNode = issuerAndSerial[0];
     const serialNode = issuerAndSerial[1];
+    const issuerDer = issuerNode
+      ? Buffer.from(forge.asn1.toDer(issuerNode).getBytes(), 'binary')
+      : null;
     const serialHex = serialNode
       ? Buffer.from(nodeString(serialNode), 'binary').toString('hex')
       : '';
     for (const node of certNodes) {
       const candidate = forge.pki.certificateFromAsn1(node);
       const candSerial = candidate.serialNumber.toLowerCase().replace(/^0+/, '');
-      if (candSerial === serialHex.toLowerCase().replace(/^0+/, '')) {
+      if (candSerial !== serialHex.toLowerCase().replace(/^0+/, '')) continue;
+      // Issuer do TBSCertificate: [versão?], serial, assinatura, issuer.
+      const tbs = nodeChildren(node)[0];
+      const tbsChildren = tbs ? nodeChildren(tbs) : [];
+      const issuerIdx =
+        tbsChildren[0]?.tagClass === TAG_CONTEXT_SPECIFIC ? 3 : 2;
+      const candIssuerNode = tbsChildren[issuerIdx];
+      const candIssuerDer = candIssuerNode
+        ? Buffer.from(forge.asn1.toDer(candIssuerNode).getBytes(), 'binary')
+        : null;
+      if (issuerDer !== null && candIssuerDer !== null && issuerDer.equals(candIssuerDer)) {
         cert = candidate;
         break;
       }
-    }
-    if (!cert && certNodes.length === 1) {
-      // Um único certificado e serial ilegível: aceita só se conferir abaixo.
-      cert = forge.pki.certificateFromAsn1(certNodes[0]);
     }
   } catch {
     cert = undefined;
@@ -452,14 +468,35 @@ export function verifyPdf(pdf: Buffer): VerificationReport {
       validFrom: cert.validity.notBefore.toISOString(),
       validTo: cert.validity.notAfter.toISOString(),
       serialNumber: cert.serialNumber,
-      selfSigned: subject === issuer,
+      selfSigned: certificadoAutoassinado(cert),
     };
     if (report.certificate.selfSigned) {
       warnings.push(
-        'Certificado autoassinado — a assinatura prova integridade e autoria declarada, mas não há uma autoridade certificadora atestando a identidade.',
+        'Certificado autoassinado (autoassinatura criptográfica conferida) — a assinatura prova integridade e autoria declarada, mas não há uma autoridade certificadora atestando a identidade.',
       );
     }
+    // keyUsage (14/12): presente sem digitalSignature/nonRepudiation
+    // reprova; ausente vira aviso explícito.
+    const keyUsage = cert.getExtension('keyUsage') as
+      | { digitalSignature?: boolean; nonRepudiation?: boolean }
+      | undefined;
+    if (keyUsage === undefined) {
+      warnings.push('Certificado sem extensão keyUsage — uso para assinatura não declarado no certificado.');
+    } else {
+      const usoOk = keyUsage.digitalSignature === true || keyUsage.nonRepudiation === true;
+      checks.push({
+        name: 'key_usage',
+        passed: usoOk,
+        detail: usoOk
+          ? 'keyUsage do certificado permite assinatura (digitalSignature/nonRepudiation).'
+          : 'keyUsage do certificado NÃO permite assinatura digital.',
+      });
+    }
   }
+  // Sempre explícito (14/12): cadeia e revogação não são validadas.
+  warnings.push(
+    'Cadeia de certificação e revogação (CRL/OCSP) NÃO são validadas nesta verificação — confira a cadeia ICP-Brasil em validador oficial para valor jurídico.',
+  );
 
   // (2) A assinatura criptográfica confere com a chave pública?
   const authAttrsSetDer = derEncodeSetOf(authAttrs);

@@ -42,6 +42,36 @@ export async function buildApp(config: AppConfig): Promise<BuiltApp> {
   // rotas; a validação de negócio (campos do multipart) é Zod manual
   // nas rotas — o compilador do fastify-type-provider-zod quebra com
   // schemas JSON comuns (ex.: body multipart), por isso não é usado.
+  // Origin/Host (A55, 14/12): site qualquer não dispara POST para o
+  // localhost (CSRF cross-site) nem DNS rebinding passa. Host precisa
+  // ser loopback ou o HOST configurado; Origin presente precisa ser a
+  // própria origem (mesmo host:porta do Host da requisição).
+  app.addHook('onRequest', async (request, reply) => {
+    const hostHeader = request.headers.host ?? '';
+    const host = hostHeader.startsWith('[')
+      ? hostHeader.slice(0, hostHeader.indexOf(']') + 1)
+      : (hostHeader.split(':')[0] ?? '');
+    const loopback = host === '127.0.0.1' || host === 'localhost' || host === '[::1]' || host === '::1';
+    const hostOk = loopback || (config.HOST !== '0.0.0.0' && config.HOST !== '::' && host === config.HOST);
+    if (!hostOk) {
+      return reply.status(403).send({ error: { code: 'HOST_NAO_PERMITIDO', message: 'Host não permitido.' } });
+    }
+    const origin = request.headers.origin;
+    if (origin !== undefined) {
+      let originOk = false;
+      try {
+        const url = new URL(origin);
+        originOk = url.host === hostHeader && (url.protocol === 'http:' || url.protocol === 'https:');
+      } catch {
+        originOk = false;
+      }
+      if (!originOk) {
+        return reply.status(403).send({ error: { code: 'ORIGEM_NAO_PERMITIDA', message: 'Origem não permitida.' } });
+      }
+    }
+    return undefined;
+  });
+
   await app.register(helmet, {
     contentSecurityPolicy: {
       directives: {

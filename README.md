@@ -227,3 +227,6 @@ MIT — ver [`LICENSE`](LICENSE).
 - Carimbo de tempo de autoridade (LTV) e validação de cadeia ICP-Brasil.
 - Assinatura visível (aparência na página) e múltiplas assinaturas.
 - Autenticação opcional por chave de API para exposição além do loopback.
+
+
+Matriz de camadas de testes (baseline A65): [docs/MATRIZ-TESTES.md](docs/MATRIZ-TESTES.md).
