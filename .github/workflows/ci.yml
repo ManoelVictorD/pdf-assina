@@ -42,7 +42,9 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run build
-      - run: npm test
+      - run: npm run mutation
+      - run: npm run perf-budget
+      - run: npm run test:coverage
       # Auditoria de dependências — bloqueante a partir de HIGH.
       - run: npm audit --audit-level=high
 
