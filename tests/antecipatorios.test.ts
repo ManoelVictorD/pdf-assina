@@ -1,6 +1,6 @@
 // Testes antecipatórios (A109): golden + combinatorial de magic bytes.
 import { describe, expect, it } from "vitest";
-import { assertPdf, PDF_MAGIC, verifyPdf } from "../src/crypto/pades";
+import { assertPdf, PDF_MAGIC, verifyPdf } from "../src/crypto/pades.js";
 
 describe("antecipatorios: golden de verificação", () => {
   it("buffer não-PDF reprova de forma estável (golden)", () => {
