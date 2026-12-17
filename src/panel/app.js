@@ -275,8 +275,13 @@
     var tr = no('tr'); var td = no('td', null, texto); td.colSpan = 6; tr.append(td); return tr;
   }
   function carregarAuditoria() {
+    $('tabela-auditoria').replaceChildren(
+      linhaMensagem('Carregando a trilha de auditoria…'));
     fetch('/api/v1/signatures?limit=20')
-      .then(function (resp) { return resp.json(); })
+      .then(function (resp) {
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        return resp.json();
+      })
       .then(function (d) {
         var corpo = $('tabela-auditoria');
         if (!d.items || d.items.length === 0) {

@@ -251,3 +251,7 @@ jobs:
           done
           curl -fsS -o /dev/null http://127.0.0.1:3000/
           node scripts/console-check.mjs --url http://127.0.0.1:3000/
+      - name: QA visual 3 viewports + axe + baseline + console zero + estados (A94-A96)
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: node scripts/qa-visual.mjs
