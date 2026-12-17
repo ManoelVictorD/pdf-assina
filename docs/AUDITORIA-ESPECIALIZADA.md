@@ -1,0 +1,24 @@
+# Auditoria especializada — pdf-assina
+
+Data: 17/12/2026. HEAD auditado: `2b20f8c084695e90d915f5fac6af2e50d3841131`.
+Método: captura Playwright desktop 1440/tablet 768/mobile 390 olhada com
+rubrica (sobreposição, fora de card, corte, overflow, colisão de rótulo,
+vazio/carregando preso, data fora de pt-BR), percurso exercido, axe-core
+WCAG 2.1 AA injetado, folha de contato comparativa do lote e assinatura de
+layout (semelhança máxima do lote 0,143, abaixo do limiar 0,80).
+Evidência fora do repositório: `hidden_files/auditoria-especializada-2026-12-17-0530/evidencia/pdf-assina/`
+(antes/depois nos três tamanhos) e folha de contato do lote.
+Defeitos encontrados e corrigidos nesta passada: axe label-content-name-mismatch serious nas 3 zonas de soltar arquivo — aria-labelledby agora inclui rótulo+texto+detalhe visíveis, regressão e snapshot de ids atualizados.
+InnerHTML auditado por grep e leitura: nenhuma ocorrência insegura.
+
+| Auditor | Veredito | Evidência |
+|---|---|---|
+| AUD-01 | PASSA | arquétipo documento inclinado assinado, abas assinar/verificar/demonstração; folha de contato olhada, semelhança máxima 0,143 < 0,80, diferença não é só paleta |
+| AUD-02 | PASSA | screenshots desktop/tablet/mobile olhados antes e depois, overflowX 0 nos três, sem sobreposição/corte/fora de card após correções |
+| AUD-03 | PASSA | percurso exercido: abas Verificar/Demonstração/Assinar clicadas, foco Tab no link de documentação, painel servido pelo back-end local; estados vazio/erro conferidos |
+| AUD-04 | PASSA | axe WCAG 2.1 AA: 1 serious antes, 0 depois; peso do painel 32,4 KB |
+| AUD-05 | PASSA | console zero no uso real após correções, innerHTML inseguro 0, suíte 34 antes → 35 depois (vitest) |
+| AUD-06 | PASSA | suíte adversária: certificado/senha errados, PDF adulterado detectado, não-PDF recusado, chave só em memória |
+| AUD-07 | PASSA | assinar→verificar ponta a ponta na suíte sign/verify e painel ligado à API local |
+| AUD-08 | PASSA | referência→decisão→evidência: Documenso citado no README como referência open source → versão mínima só API assinar/verificar; docs/architecture.md PAdES → painel com zonas PDF/.p12; arsenal (metáfora do domínio) → documento assinado inclinado |
+| AUD-09 | NÃO PASSA | aguardando cético independente (outro agente re-audita do zero; sem autoaprovação) |

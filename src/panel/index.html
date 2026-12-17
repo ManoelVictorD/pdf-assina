@@ -66,19 +66,19 @@
       <div class="grade-duas">
         <div>
           <label class="rotulo" id="rotulo-pdf">PDF para assinar <span class="obrigatorio">*</span></label>
-          <div class="zona" id="zona-pdf" tabindex="0" role="button" aria-labelledby="rotulo-pdf">
+          <div class="zona" id="zona-pdf" tabindex="0" role="button" aria-labelledby="rotulo-pdf texto-pdf detalhe-pdf">
             <input type="file" id="input-pdf" accept="application/pdf,.pdf" hidden>
-            <p class="zona-texto"><strong>Solte o PDF aqui</strong> ou clique para escolher</p>
-            <p class="zona-detalhe">Somente PDF · máx. 10 MB · um documento por assinatura</p>
+            <p class="zona-texto" id="texto-pdf"><strong>Solte o PDF aqui</strong> ou clique para escolher</p>
+            <p class="zona-detalhe" id="detalhe-pdf">Somente PDF · máx. 10 MB · um documento por assinatura</p>
             <p class="zona-arquivo" id="arquivo-pdf" hidden></p>
           </div>
         </div>
         <div>
           <label class="rotulo" id="rotulo-p12">Certificado digital (.p12 / .pfx) <span class="obrigatorio">*</span></label>
-          <div class="zona" id="zona-p12" tabindex="0" role="button" aria-labelledby="rotulo-p12">
+          <div class="zona" id="zona-p12" tabindex="0" role="button" aria-labelledby="rotulo-p12 texto-p12 detalhe-p12">
             <input type="file" id="input-p12" accept=".p12,.pfx" hidden>
-            <p class="zona-texto"><strong>Solte o .p12 aqui</strong> ou clique para escolher</p>
-            <p class="zona-detalhe">Usado só em memória · máx. 1 MB · nunca guardado</p>
+            <p class="zona-texto" id="texto-p12"><strong>Solte o .p12 aqui</strong> ou clique para escolher</p>
+            <p class="zona-detalhe" id="detalhe-p12">Usado só em memória · máx. 1 MB · nunca guardado</p>
             <p class="zona-arquivo" id="arquivo-p12" hidden></p>
           </div>
         </div>
@@ -118,10 +118,10 @@
   <section class="painel-aba" id="painel-verificar" role="tabpanel" aria-labelledby="aba-verificar" hidden>
     <div>
       <label class="rotulo" id="rotulo-verificar">PDF para verificar</label>
-      <div class="zona" id="zona-verificar" tabindex="0" role="button" aria-labelledby="rotulo-verificar">
+      <div class="zona" id="zona-verificar" tabindex="0" role="button" aria-labelledby="rotulo-verificar texto-verificar detalhe-verificar">
         <input type="file" id="input-verificar" accept="application/pdf,.pdf" hidden>
-        <p class="zona-texto"><strong>Solte o PDF assinado aqui</strong> ou clique para escolher</p>
-        <p class="zona-detalhe">A verificação confere o resumo, a assinatura criptográfica e o certificado</p>
+        <p class="zona-texto" id="texto-verificar"><strong>Solte o PDF assinado aqui</strong> ou clique para escolher</p>
+        <p class="zona-detalhe" id="detalhe-verificar">A verificação confere o resumo, a assinatura criptográfica e o certificado</p>
         <p class="zona-arquivo" id="arquivo-verificar" hidden></p>
       </div>
     </div>
