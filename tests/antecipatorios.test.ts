@@ -5,7 +5,7 @@ import { assertPdf, PDF_MAGIC, verifyPdf } from "../src/crypto/pades";
 describe("antecipatorios: golden de verificação", () => {
   it("buffer não-PDF reprova de forma estável (golden)", () => {
     const r = verifyPdf(Buffer.from("nao e pdf"));
-    expect(r.ok ?? r.valid ?? false).toBe(false);
+    expect(r.valid).toBe(false);
     expect(verifyPdf(Buffer.from("nao e pdf"))).toEqual(r);
   });
 });
