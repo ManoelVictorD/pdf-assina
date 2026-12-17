@@ -15,3 +15,18 @@ describe("auditoria especializada 17/12 — nome acessível das zonas", () => {
     expect(html).toContain('aria-labelledby="rotulo-verificar texto-verificar detalhe-verificar"');
   });
 });
+
+// Regressão AUD-09 cético 17/12/2026: axe scrollable-region-focusable
+// (serious, mobile) — a região rolável da tabela de auditoria não era
+// focável por teclado.
+describe("AUD-09 cético 17/12 — região rolável focável", () => {
+  it("tabela-rolagem tem tabindex, role region e rótulo", () => {
+    const html = readFileSync(
+      new URL("../src/panel/index.html", import.meta.url),
+      "utf8",
+    );
+    expect(html).toContain(
+      'class="tabela-rolagem" tabindex="0" role="region" aria-label="Trilha de auditoria (tabela rolável)"',
+    );
+  });
+});

@@ -22,3 +22,27 @@ InnerHTML auditado por grep e leitura: nenhuma ocorrência insegura.
 | AUD-07 | PASSA | assinar→verificar ponta a ponta na suíte sign/verify e painel ligado à API local |
 | AUD-08 | PASSA | referência→decisão→evidência: Documenso citado no README como referência open source → versão mínima só API assinar/verificar; docs/architecture.md PAdES → painel com zonas PDF/.p12; arsenal (metáfora do domínio) → documento assinado inclinado |
 | AUD-09 | NÃO PASSA | aguardando cético independente (outro agente re-audita do zero; sem autoaprovação) |
+
+## AUD-09 — cético independente (17/12/2026)
+
+Independência: agente diferente do auditor/construtor do lote; fonte viva
+conferida antes da leitura dos vereditos AUD-01..08 (tarball do HEAD remoto,
+captura própria, suíte própria), folha de contato desktop+mobile olhada
+procurando gêmeo/arquétipo repetido não apontado.
+Evidência: `hidden_files/auditoria-especializada-2026-12-17-0530/evidencia/cetico-c/`.
+Tentativas de refutação: (1) AUD-01 documento inclinado com abas é
+arquétipo próprio na folha de contato — não prospera. (2) AUD-02/05 captura
+própria do servidor real desktop/tablet/mobile: overflowX 0, console zero
+(o 404 de /api/v1/signatures na captura estática é ausência de API no
+servidor de arquivos, não defeito; no servidor real, console zero).
+(3) AUD-04 PROSPEROU: axe próprio (`npm run a11y-check`) achou 1 violação
+serious no mobile — scrollable-region-focusable em `.tabela-rolagem`
+(região rolável da trilha de auditoria sem foco por teclado), contra o
+"0 depois" registrado. Correção na mesma passada: `tabindex="0"
+role="region" aria-label="Trilha de auditoria (tabela rolável)"` +
+regressão nomeada em tests/auditoria-especializada.test.ts; re-verificação:
+axe 0 violações desktop+mobile e suíte 36/36 verde. (4) AUD-06 limites de
+upload conferidos no código (PDF 10 MB, .p12 1 MB), innerHTML inseguro 0,
+segredo hardcoded 0. Refutação prosperada e corrigida; AUD-04 volta a se
+sustentar após a correção.
+| AUD-09 | PASSA | cético independente: refutação AUD-04 prosperou (axe serious mobile), corrigida com regressão e re-verificada (axe 0/0, suíte 36/36) |
