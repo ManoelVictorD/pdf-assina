@@ -54,7 +54,7 @@ Correção A65 complementar (15/12/2026): Visual/regressão também rebaixada(s)
 
 Correção A65 complementar (15/12/2026): Backup/restore também rebaixada(s) para GAP nomeado (dono Pôti, prazo 2026-12-21).
 
-| _secao | evidência | 
+| _secao | evidência |
 ## Elevação onda 2 — 16/12/2026
 
 Coverage v8 threshold (medido 86,3/68,2/96,4/88,0; travado 83/65/93/85). innerHTML do painel (4 ocorrências, com escapar() manual) refatorado para DOM/textContent em todos os caminhos (resultado, verificação, trilha de auditoria) + gate. Frescor N/A justificado: sem dataset versionado. Monolito: maior arquivo 557 linhas — sem lacuna. GAPs restantes: visual pixel a pixel, Pentest, i18n. Não declarado impecável.

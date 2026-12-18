@@ -22,7 +22,9 @@
     "perf-budget": "node scripts/perf-budget.mjs",
     "mutation": "node scripts/mutation-check.mjs",
     "test:coverage": "vitest run --coverage",
-    "test:qa-visual": "node scripts/qa-visual.mjs"
+    "test:qa-visual": "node scripts/qa-visual.mjs",
+    "teclado-check": "node scripts/teclado-check.mjs",
+    "format-check": "node scripts/format-check.mjs"
   },
   "dependencies": {
     "@fastify/helmet": "^13.0.2",

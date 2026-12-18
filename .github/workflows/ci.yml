@@ -38,7 +38,7 @@ jobs:
         with:
           node-version: "24.24.0"
           cache: npm
-      - run: npm ci --no-audit --no-fund
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run build
@@ -221,7 +221,7 @@ jobs:
           cache: npm
 
       - name: Instalar dependências (npm)
-        run: npm ci --no-audit --no-fund
+        run: npm ci --ignore-scripts --no-audit --no-fund
 
       - name: Build
         run: npm run build
