@@ -2,6 +2,10 @@
 
 **API mínima de assinatura de PDF auto-hospedada — PAdES básica, verificação de assinatura e painel de demonstração. Sem conta, sem nuvem, sem custo.**
 
+## Captura de tela
+
+![Captura de tela da interface do projeto](tests/visual-baselines/desktop.png)
+
 ## A dor
 
 Assinar um PDF hoje exige uma ferramenta paga (DocuSign, Adobe Sign)
