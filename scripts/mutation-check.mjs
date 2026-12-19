@@ -13,7 +13,7 @@ const MUTANTES = [
   [
     "src/panel/app.js",
     "el.replaceChildren(...nos);",
-    "el.textContent = '';",
+    "el.innerHTML = '';",
     "innerHTML de volta no painel"
   ]
 ];
