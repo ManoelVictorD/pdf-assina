@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>pdf-assina — Assinatura de PDF auto-hospedada</title>
 <meta name="description" content="API mínima de assinatura de PDF (PAdES básica), auto-hospedada e gratuita. Assine com o seu certificado digital, verifique assinaturas e acompanhe a trilha de auditoria.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -14,6 +15,7 @@
 <meta name="twitter:card" content="summary">
 </head>
 <body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 <header class="topo">
   <div class="topo-interno">
     <div class="marca">
@@ -33,7 +35,7 @@
   </div>
 </header>
 
-<main class="conteudo">
+<main class="conteudo" id="conteudo">
   <section class="hero" aria-labelledby="hero-titulo">
     <div class="hero-texto">
       <h2 id="hero-titulo">Assine um PDF com o seu certificado.<br>Sem conta, sem nuvem, sem custo.</h2>
