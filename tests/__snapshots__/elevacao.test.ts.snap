@@ -19,6 +19,7 @@ exports[`elevação onda 2 > snapshot da estrutura do painel (ids) 1`] = `
   "campo-motivo",
   "campo-nome",
   "campo-senha",
+  "conteudo",
   "detalhe-p12",
   "detalhe-pdf",
   "detalhe-verificar",
