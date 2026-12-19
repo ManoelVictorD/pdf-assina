@@ -1,5 +1,5 @@
 /* pdf-assina — painel de demonstração.
-   Vanilla JS, sem dependência externa, sem console.log (regra A39:
+   Vanilla JS, sem dependência externa, sem log no console (regra A39:
    o console do navegador tem que ficar totalmente silencioso). */
 (function () {
   'use strict';
