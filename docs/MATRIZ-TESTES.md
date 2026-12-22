@@ -14,7 +14,7 @@ nomeado com dono e prazo. Camada com GAP não é conformidade declarada.
 | Sistema | evidência | fluxo completo exercitado pela suíte |
 | E2E/UI | evidência | navegador real no CI (console silencioso A39/E2E) |
 | Acessibilidade | evidência | axe-core 4.14.1 WCAG 2.1 AA desktop+mobile no CI (`npm run a11y-check`), falha em serious/critical |
-| Visual/regressão | evidência | visual smoke no mesmo check: screenshot desktop+mobile não-branco (>5 KB) no CI; baseline pixel a pixel segue GAP nomeado abaixo |
+| Visual/regressão | evidência | step QA visual 3 viewports + axe + baseline + console zero + estados (A94-A96) no job console de .github/workflows/ci.yml (check Console silencioso (A39) success no HEAD conferido em 2026-12-22) roda scripts/qa-visual.mjs, que compara o screenshot por pixel com tests/visual-baselines/desktop.png, tablet.png e mobile.png, teto de diff de 16,5% registrado no script para a rasterização cross-env medida |
 | Performance | evidência | orçamento de bytes da UI (`npm run perf-budget`, scripts/perf-budget.json) + load medido no a11y-check |
 | Carga | evidência | teste de carga no repo |
 | Estresse | evidência | teste de carga no repo |
@@ -57,12 +57,12 @@ Correção A65 complementar (15/12/2026): Backup/restore também rebaixada(s) pa
 | _secao | evidência |
 ## Elevação onda 2 — 16/12/2026
 
-Coverage v8 threshold (medido 86,3/68,2/96,4/88,0; travado 83/65/93/85). innerHTML do painel (4 ocorrências, com escapar() manual) refatorado para DOM/textContent em todos os caminhos (resultado, verificação, trilha de auditoria) + gate. Frescor N/A justificado: sem dataset versionado. Monolito: maior arquivo 557 linhas — sem lacuna. GAPs restantes: visual pixel a pixel, Pentest, i18n. Não declarado impecável.
+Coverage v8 threshold (medido 86,3/68,2/96,4/88,0; travado 83/65/93/85). innerHTML do painel (4 ocorrências, com escapar() manual) refatorado para DOM/textContent em todos os caminhos (resultado, verificação, trilha de auditoria) + gate. Frescor N/A justificado: sem dataset versionado. Monolito: maior arquivo 557 linhas, sem lacuna. Registro histórico da onda 2, superado pela tabela e pela resolução ESP-14 de 2026-12-21: Pentest e i18n constam como evidência nas linhas próprias, e a regressão visual pixel a pixel tem gate real conferido em 2026-12-22 na linha Visual/regressão. Não declarado impecável.
  |
 
 ## Elevação onda 2 — 16/12/2026
 
-Coverage v8 threshold (medido 86,3/68,2/96,4/88,0; travado 83/65/93/85). innerHTML do painel (4 ocorrências, com escapar() manual) refatorado para DOM/textContent em todos os caminhos (resultado, verificação, trilha de auditoria) + gate. Frescor N/A justificado: sem dataset versionado. Monolito: maior arquivo 557 linhas — sem lacuna. GAPs restantes: visual pixel a pixel, Pentest, i18n. Não declarado impecável.
+Coverage v8 threshold (medido 86,3/68,2/96,4/88,0; travado 83/65/93/85). innerHTML do painel (4 ocorrências, com escapar() manual) refatorado para DOM/textContent em todos os caminhos (resultado, verificação, trilha de auditoria) + gate. Frescor N/A justificado: sem dataset versionado. Monolito: maior arquivo 557 linhas, sem lacuna. Registro histórico da onda 2, superado pela tabela e pela resolução ESP-14 de 2026-12-21: Pentest e i18n constam como evidência nas linhas próprias, e a regressão visual pixel a pixel tem gate real conferido em 2026-12-22 na linha Visual/regressão. Não declarado impecável.
 
 Pausa de design (16/12 10:26): axe/visual/responsivo com mudança de interface aguardando liberação — ferramenta instalada (`npm run a11y-check`), fora do CI bloqueante até a pausa cair; achados já medidos ficam registrados no relatório da onda 2.
 
