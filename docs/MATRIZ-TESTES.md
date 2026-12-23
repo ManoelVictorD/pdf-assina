@@ -48,11 +48,13 @@ nomeado com dono e prazo. Camada com GAP não é conformidade declarada.
 | Firmware/HIL | N/A | sem firmware/hardware |
 
 
+GAPs abertos nesta data: nenhum (resolução ESP-14 2026-12-21; as linhas de correção A65 abaixo são histórico superado pela tabela e pela seção de resolução, conferido de novo em 2026-12-23).
+
 Correção A65 (auditoria quíntupla 15/12/2026): rebaixadas de evidência/N/A para GAP nomeado (dono Pôti, prazo 2026-12-21) por falta de artefato localizável: Performance, Compatibilidade, Observabilidade, Smoke/sanidade. GAP não é conformidade.
 
-Correção A65 complementar (15/12/2026): Visual/regressão também rebaixada(s) para GAP nomeado (dono Pôti, prazo 2026-12-21).
+Correção A65 (auditoria quíntupla 15/12/2026): rebaixadas de evidência/N/A para GAP nomeado (dono Pôti, prazo 2026-12-21) por falta de artefato localizável: Visual/regressão.
 
-Correção A65 complementar (15/12/2026): Backup/restore também rebaixada(s) para GAP nomeado (dono Pôti, prazo 2026-12-21).
+Correção A65 (auditoria quíntupla 15/12/2026): rebaixadas de evidência/N/A para GAP nomeado (dono Pôti, prazo 2026-12-21) por falta de artefato localizável: Backup/restore.
 
 | _secao | evidência |
 ## Elevação onda 2 — 16/12/2026
