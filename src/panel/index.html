@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
-<title>pdf-assina — Assinatura de PDF auto-hospedada</title>
+<title>pdf-assina: Assinatura de PDF auto-hospedada</title>
 <meta name="description" content="API mínima de assinatura de PDF (PAdES básica), auto-hospedada e gratuita. Assine com o seu certificado digital, verifique assinaturas e acompanhe a trilha de auditoria.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="a11y-elevacao.css">
 <meta property="og:title" content="pdf-assina">
-<meta property="og:description" content="API mínima de assinatura de PDF auto-hospedada — PAdES básica, verificação de assinatura e painel de demonstração. Sem conta, sem nuvem, sem custo.">
+<meta property="og:description" content="API mínima de assinatura de PDF auto-hospedada: PAdES básica, verificação de assinatura e painel de demonstração. Sem conta, sem nuvem, sem custo.">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
 </head>
@@ -24,7 +24,7 @@
       </span>
       <div>
         <h1>pdf-assina</h1>
-        <p>Assinatura de PDF auto-hospedada — PAdES básica</p>
+        <p>Assinatura de PDF auto-hospedada, PAdES básica</p>
       </div>
     </div>
     <nav class="topo-links" aria-label="Links úteis">
@@ -39,11 +39,11 @@
   <section class="hero" aria-labelledby="hero-titulo">
     <div class="hero-texto">
       <h2 id="hero-titulo">Assine um PDF com o seu certificado.<br>Sem conta, sem nuvem, sem custo.</h2>
-      <p>Envie o PDF e o seu certificado digital (.p12). A chave é usada só na memória desta requisição e descartada em seguida — nada fica guardado no servidor. Depois, verifique a assinatura aqui mesmo.</p>
+      <p>Envie o PDF e o seu certificado digital (.p12). A chave é usada só na memória desta requisição e descartada em seguida, nada fica guardado no servidor. Depois, verifique a assinatura aqui mesmo.</p>
       <ul class="hero-lista">
-        <li><strong>PAdES básica</strong> — assinatura destacada PKCS#7 no PDF</li>
-        <li><strong>Verificação real</strong> — resumo, assinatura e certificado conferidos</li>
-        <li><strong>Trilha de auditoria</strong> — cada operação registrada, só com metadados</li>
+        <li><strong>PAdES básica</strong>, assinatura destacada PKCS#7 no PDF</li>
+        <li><strong>Verificação real</strong>, resumo, assinatura e certificado conferidos</li>
+        <li><strong>Trilha de auditoria</strong>, cada operação registrada, só com metadados</li>
       </ul>
     </div>
     <div class="hero-cartao" aria-hidden="true">
@@ -106,7 +106,7 @@
         </div>
         <div class="campo">
           <label for="campo-local">Local</label>
-          <input id="campo-local" name="location" type="text" maxlength="200" placeholder="Ex.: Belo Horizonte — MG" autocomplete="off">
+          <input id="campo-local" name="location" type="text" maxlength="200" placeholder="Ex.: Belo Horizonte, MG" autocomplete="off">
         </div>
         <div class="campo">
           <label for="campo-contato">Contato</label>
@@ -139,7 +139,7 @@
   </section>
 
   <section class="painel-aba" id="painel-demo" role="tabpanel" aria-labelledby="aba-demo" hidden>
-    <p class="demo-intro">Sem certificado próprio? Teste o fluxo completo com um certificado de demonstração <strong>autoassinado</strong>, gerado na hora. Ele <strong>não tem valor jurídico</strong> — serve só para ver a assinatura e a verificação funcionando.</p>
+    <p class="demo-intro">Sem certificado próprio? Teste o fluxo completo com um certificado de demonstração <strong>autoassinado</strong>, gerado na hora. Ele <strong>não tem valor jurídico</strong>, serve só para ver a assinatura e a verificação funcionando.</p>
     <div class="grade-tres">
       <article class="cartao-demo">
         <h3>1 · Assinatura de exemplo</h3>
@@ -167,7 +167,7 @@
       <h2 id="auditoria-titulo">Trilha de auditoria</h2>
       <button class="botao secundario pequeno" type="button" id="botao-atualizar-auditoria">Atualizar</button>
     </div>
-    <p class="auditoria-descricao">Cada assinatura e verificação fica registrada aqui — só com metadados (data, ação, hash do arquivo, signatário informado). O conteúdo do PDF e as chaves nunca entram na trilha.</p>
+    <p class="auditoria-descricao">Cada assinatura e verificação fica registrada aqui, só com metadados (data, ação, hash do arquivo, signatário informado). O conteúdo do PDF e as chaves nunca entram na trilha.</p>
     <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Trilha de auditoria (tabela rolável)">
       <table class="tabela">
         <thead>
@@ -183,17 +183,17 @@
   <section class="limites" aria-labelledby="limites-titulo">
     <h2 id="limites-titulo">Limites honestos desta v1</h2>
     <ul>
-      <li><strong>Assinatura invisível</strong> — não aparece um carimbo visual na página; a assinatura vive nos metadados do PDF.</li>
-      <li><strong>Sem carimbo de tempo de autoridade</strong> — sem TSA/LTV; a data registrada é a do servidor no ato da assinatura.</li>
-      <li><strong>Sem validação de cadeia de confiança</strong> — o certificado é conferido em formato e datas; a confiança na identidade depende de quem emitiu o certificado.</li>
-      <li><strong>Um documento por assinatura</strong> — PDF que já tem assinatura não é assinado de novo nesta versão.</li>
-      <li><strong>Sem autenticação embutida</strong> — a API é feita para rodar na sua rede ou atrás de um proxy com chave de API. Não exponha na internet sem isso.</li>
+      <li><strong>Assinatura invisível</strong>, não aparece um carimbo visual na página; a assinatura vive nos metadados do PDF.</li>
+      <li><strong>Sem carimbo de tempo de autoridade</strong>, sem TSA/LTV; a data registrada é a do servidor no ato da assinatura.</li>
+      <li><strong>Sem validação de cadeia de confiança</strong>, o certificado é conferido em formato e datas; a confiança na identidade depende de quem emitiu o certificado.</li>
+      <li><strong>Um documento por assinatura</strong>, PDF que já tem assinatura não é assinado de novo nesta versão.</li>
+      <li><strong>Sem autenticação embutida</strong>, a API é feita para rodar na sua rede ou atrás de um proxy com chave de API. Não exponha na internet sem isso.</li>
     </ul>
   </section>
 </main>
 
 <footer class="rodape">
-  <p><strong>pdf-assina</strong> · API mínima de assinatura de PDF — PAdES básica · MIT · Feito para rodar local, sem conta e sem nuvem.</p>
+  <p><strong>pdf-assina</strong> · API mínima de assinatura de PDF, PAdES básica · MIT · Feito para rodar local, sem conta e sem nuvem.</p>
   <p>Documentos assinados com certificado de demonstração não têm valor jurídico. Para assinar documento real, use o seu certificado digital emitido por autoridade certificadora.</p>
 </footer>
 

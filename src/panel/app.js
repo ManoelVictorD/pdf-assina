@@ -49,7 +49,7 @@
     function mostrarArquivo(f) {
       if (aceitar && !aceitar(f)) {
         saida.hidden = false;
-        saida.textContent = 'Arquivo inválido: ' + f.name + ' — confira o tipo esperado.';
+        saida.textContent = 'Arquivo inválido: ' + f.name + ', confira o tipo esperado.';
         input.value = '';
         return;
       }
@@ -160,7 +160,7 @@
         var nos = [no('h3', null, rel.valid ? 'Assinatura válida' : 'Assinatura inválida ou ausente'),
           no('p', null, rel.valid
             ? 'O resumo criptográfico e a assinatura conferem com o certificado. O documento não foi alterado depois da assinatura.'
-            : 'Alguma checagem falhou — veja abaixo o que não conferiu.')];
+            : 'Alguma checagem falhou, veja abaixo o que não conferiu.')];
         var lista = no('ul', 'check-lista');
         rel.checks.forEach(function (c) {
           var li = no('li', c.passed ? 'passou' : 'falhou');
@@ -252,7 +252,7 @@
         for (var i = 0; i < bytes.length; i++) arr[i] = bytes.charCodeAt(i);
         baixarBlob(new Blob([arr], { type: 'application/x-pkcs12' }), 'pdf-assina-DEMONSTRACAO-SEM-VALOR-JURIDICO.p12');
         saida.hidden = false;
-        saida.textContent = 'Certificado de DEMONSTRAÇÃO baixado (pdf-assina-DEMONSTRACAO-SEM-VALOR-JURIDICO.p12, sem valor jurídico). Senha: ' + d.passphrase + ' — válido até ' + d.certificate.validTo.slice(0, 10) + '. Use-o na aba “Assinar PDF”.';
+        saida.textContent = 'Certificado de DEMONSTRAÇÃO baixado (pdf-assina-DEMONSTRACAO-SEM-VALOR-JURIDICO.p12, sem valor jurídico). Senha: ' + d.passphrase + ', válido até ' + d.certificate.validTo.slice(0, 10) + '. Use-o na aba “Assinar PDF”.';
         carregarAuditoria();
       })
       .catch(function (err) {
@@ -292,8 +292,8 @@
           var tr = no('tr');
           tr.append(no('td', null, it.createdAt.replace('T', ' ').slice(0, 19)),
             no('td', null, it.action),
-            no('td', null, it.fileName || '—'),
-            no('td', null, it.signerName || '—'));
+            no('td', null, it.fileName || '-'),
+            no('td', null, it.signerName || '-'));
           var tdEmblema = no('td'); tdEmblema.append(emblema(it.result)); tr.append(tdEmblema);
           var tdHash = no('td'); tdHash.append(no('code', null, (it.fileSha256 || '').slice(0, 16) + '…'));
           tr.append(tdHash);
