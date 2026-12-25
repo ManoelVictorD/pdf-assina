@@ -92,7 +92,7 @@ jobs:
         run: semgrep --config auto --error --sarif --output semgrep.sarif .
       - name: Enviar SARIF
         if: always()
-        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
         with:
           sarif_file: semgrep.sarif
 
@@ -200,7 +200,7 @@ jobs:
           exit-code: "1"
       - name: Enviar SARIF (filesystem)
         if: always()
-        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
         with:
           sarif_file: trivy-fs.sarif
           # Categoria única por upload: dois uploads da mesma tool no
@@ -208,7 +208,7 @@ jobs:
           category: trivy-fs
       - name: Enviar SARIF (imagem)
         if: always()
-        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
         with:
           sarif_file: trivy-image.sarif
           category: trivy-image
