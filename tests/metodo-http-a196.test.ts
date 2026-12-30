@@ -12,7 +12,7 @@ describe("adulteração de método HTTP (A196)", () => {
     ctx = await startTestApp();
     for (const metodo of ["GET", "PUT", "DELETE", "FOO"]) {
       const r = await http(ctx, metodo, "/api/v1/sign");
-      # 400 é o parser recusando método inventado antes da rota.
+      // 400 é o parser recusando método inventado antes da rota.
       expect([400, 404, 405]).toContain(r.status);
       expect(r.headers.get("content-type") ?? "").not.toContain("application/pdf");
     }
