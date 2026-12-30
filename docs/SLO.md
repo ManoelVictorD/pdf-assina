@@ -33,3 +33,20 @@ privacidade, fora de qualquer orçamento.
 Sonda do operador sobre `/health` e contadores da trilha de auditoria
 local (sem conteúdo de documento). Sem medição registrada, o SLO é
 não comprovado no período. Revisão a cada release maior.
+
+## Alerta de queima em múltiplas janelas (A196, ESP-10)
+
+Sobre os alvos acima, com sonda de `GET /health` a cada minuto e
+orçamento de disponibilidade de 0,5% em 30 dias: taxa de queima é
+a taxa de erro observada dividida pela admitida. Chamado imediato
+para queima rápida, acima de 14,4 em 1 h confirmada em 5 min e
+acima de 6 em 6 h confirmada em 30 min. Tarefa priorizada para
+queima acima de 3 em 24 h confirmada em 2 h. Revisão de orçamento
+para queima acima de 1 em 72 h confirmada em 6 h. A janela curta
+é um doze avos da longa e as duas precisam estar acima do limiar
+ao mesmo tempo. O mesmo desenho vale para o orçamento de correção
+de 0,1%, com a diferença de que documento aceito e devolvido sem
+assinatura válida chama na hora em qualquer janela. Cada disparo
+registra precisão, cobertura, tempo de detecção e tempo de rearme;
+sem essas medidas o limiar é declarado não calibrado. Método:
+Google SRE Workbook, capítulo 5, Alerting on SLOs.

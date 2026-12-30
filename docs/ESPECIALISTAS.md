@@ -98,3 +98,17 @@ aprovada e não foram usadas.
 ## ESP-01 Produto: passada de 27/12/2026
 
 Veredito ESP-01: PASSA nesta passada, amarrado ao HEAD base `4aa466acd618` (`4aa466acd618c5b7d9e7e3b015fc08093cccd2af`) e ao commit filho direto desta passada, que contém este registro; o HEAD final publicado e o CI são conferidos no relatório do grupo G da passada de 27/12/2026 às 06:15. Aplicado em `docs/PRODUTO.md`, preservando tudo o que existia: feature toggles com ciclo de vida ou N/A nomeado justificado por superfície, árvore de oportunidade e solução com North Star sem telemetria afirmada, Kano com 10 itens, 2 em cada classe obrigatória, desempenho, atrativa, indiferente e reversa, CD3 com 5 candidatos ordenados com valores estimados próprios deste repo, pré-mortem com 5 causas com mitigação, sinal ou decisão e dono, mapeamento de suposições em desejabilidade, viabilidade e factibilidade com teste mais barato, mapa de impacto de Gojko Adzic com ator, impacto, entregável e suposição testável e teste de porta falsa com hipótese, limiar definido antes, registro do resultado e retirada do artefato. Nenhum número, usuário, métrica ou amostra inventado; hipótese registrada como hipótese. Vereditos existentes das demais disciplinas preservados sem alteração.
+
+## Passada ESP-08 a ESP-14 de 2026-12-30 (13:30, frente A, práticas A196)
+
+Base relida no remoto antes da edição: `b3cc775a02ee446eee6283d0f20cf4249888ecab`. ESP-10 PASSA em `docs/SLO.md`: queima em múltiplas janelas sobre
+disponibilidade e correção, com chamado imediato só para queima
+rápida e assinatura errada chamando em qualquer janela. ESP-11
+PASSA em `tests/metodo-http-a196.test.ts` contra a API real em
+porta efêmera. ESP-13 PASSA em `PRIVACY.md` sobre PDF, certificado
+e senha após a entrega. ESP-14 PASSA em `tests/pares-a196.test.ts`,
+pares de ambiente e limites da configuração. ESP-08 N/A: API
+auto-hospedada sem aplicativo desktop para macOS. ESP-09 N/A: sem
+dispositivo. ESP-12 N/A: nenhuma vulnerabilidade confirmada
+própria registrada até esta base, buscado no histórico.
+Sem declaração de conformidade integral da frota.
