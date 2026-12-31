@@ -5,3 +5,8 @@ coverage/
 .tmp-openapi/
 *.log
 .DS_Store
+
+# Ambiente local nunca versionado; exemplo fica
+.env
+.env.*
+!.env.example

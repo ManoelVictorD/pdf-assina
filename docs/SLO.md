@@ -50,3 +50,12 @@ assinatura válida chama na hora em qualquer janela. Cada disparo
 registra precisão, cobertura, tempo de detecção e tempo de rearme;
 sem essas medidas o limiar é declarado não calibrado. Método:
 Google SRE Workbook, capítulo 5, Alerting on SLOs.
+
+## Quando chamar uma pessoa (ESP-20, 2026-12-31)
+
+Pessoa chamada apenas com a API recusando assinatura valida,
+aceitando assinatura que nao confere ou fora do ar, existindo acao
+imediata (reverter a versao, corrigir a verificacao, tirar o servico
+do ar) e documento dependendo da assinatura naquele momento. Erro
+isolado de sonda abre tarefa: chamado sem urgencia real desgasta a
+resposta ao alerta de verificacao errada, que e o dano maior aqui.

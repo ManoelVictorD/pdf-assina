@@ -112,3 +112,26 @@ auto-hospedada sem aplicativo desktop para macOS. ESP-09 N/A: sem
 dispositivo. ESP-12 N/A: nenhuma vulnerabilidade confirmada
 própria registrada até esta base, buscado no histórico.
 Sem declaração de conformidade integral da frota.
+
+## ESP-15 a ESP-21 (2026-12-31)
+
+Assinatura que nao verifica, ou que verifica o que nao devia, destroi
+a confianca no documento inteiro. A API auto-hospedada assina em
+PAdES e confere assinatura sem guardar chave de ninguem. Matriz:
+
+| Pratica | Veredito | Evidencia |
+| --- | --- | --- |
+| ESP-15 imagem responsiva | N/A | busca por img, picture, fundo raster e new Image sem imagem de conteudo no painel; captura vive no README |
+| ESP-16 titulo por vista | PASSA | titulo proprio por aba do painel: assinar, verificar e demonstracao, aplicado nesta passada |
+| ESP-17 excecao nao ignorada | PASSA | arquivo ilegivel do check-links justificado no lugar; nenhuma outra captura vazia na varredura |
+| ESP-18 ambiente documentado | PASSA | .env.example novo com toda a configuracao validada e as ferramentas; protecao de .env no .gitignore |
+| ESP-19 revisao de dependencia | PASSA | dependency review so em pull_request, fail-on-severity high, action fixada por SHA |
+| ESP-20 alerta acionavel | PASSA | criterio de chamado proprio em docs/SLO.md para a API e o painel |
+| ESP-21 esquema de dados de modelo | N/A | sem treino, inferencia ou biblioteca de modelo; assinatura e verificacao sao criptografia deterministica |
+
+Quem alterna entre assinar e verificar com varios documentos abertos
+precisa saber, pela aba do navegador, em qual operacao esta: o
+titulo passou a acompanhar a aba ativa. A configuracao documentada
+espelha o esquema validado na subida, que recusa valor invalido em
+vez de subir com padrao inseguro, e nenhum segredo entra no exemplo
+porque o servico nao guarda segredo algum.

@@ -16,6 +16,12 @@
       });
       aba.classList.add('ativa');
       aba.setAttribute('aria-selected', 'true');
+      var titulos = {
+        assinar: 'Assinar PDF: pdf-assina',
+        verificar: 'Verificar assinatura: pdf-assina',
+        demo: 'Demonstracao: pdf-assina'
+      };
+      document.title = titulos[aba.dataset.aba] || document.title;
       document.querySelectorAll('.painel-aba').forEach(function (p) {
         p.classList.add('ativo');
         p.hidden = p.id !== 'painel-' + aba.dataset.aba;
