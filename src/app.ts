@@ -58,7 +58,7 @@ export async function buildApp(config: AppConfig): Promise<BuiltApp> {
     }
     const origin = request.headers.origin;
     if (origin !== undefined) {
-      let originOk = false;
+      let originOk: boolean;
       try {
         const url = new URL(origin);
         originOk = url.host === hostHeader && (url.protocol === 'http:' || url.protocol === 'https:');
